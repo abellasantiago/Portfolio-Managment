@@ -41,12 +41,12 @@
   const themeHooks = [];
   function applyTheme(theme) {
     root.setAttribute('data-theme', theme);
-    themeMeta.setAttribute('content', theme === 'dark' ? '#0e1210' : '#f4f3ee');
+    themeMeta.setAttribute('content', theme === 'dark' ? '#0b1310' : '#f4f3ee');
     themeBtn.setAttribute('aria-label', theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro');
-    try { sessionStorage.setItem('sa-theme', theme); } catch (e) { /* optional */ }
+    try { localStorage.setItem('sa-theme', theme); } catch (e) { /* optional */ }
     themeHooks.forEach(fn => fn(theme));
   }
-  applyTheme(root.getAttribute('data-theme') || 'light');
+  applyTheme(root.getAttribute('data-theme') || 'dark');
   themeBtn.addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     if (!document.startViewTransition || isPaused()) { applyTheme(next); return; }
@@ -88,7 +88,7 @@
   const hasIO = 'IntersectionObserver' in window;
   if (hasIO) {
     const offIO = new IntersectionObserver(es => es.forEach(e => e.target.toggleAttribute('data-anim-off', !e.isIntersecting)), { rootMargin: '100px' });
-    $$('.hero-visual, .focus, .skills, .contact, .about').forEach(el => offIO.observe(el));
+    $$('.focus, .skills, .contact, .about').forEach(el => offIO.observe(el));
   }
 
   /* ---------------- Header, navigation ---------------- */
@@ -179,22 +179,53 @@
     $$('.xp-card').forEach(c => cardIO.observe(c));
   }
 
-  /* ---------------- Hero canvas ---------------- */
-  const flow = initFlow($('.flow-canvas'));
-
   /* ---------------- Pointer niceties (desktop) ---------------- */
   if (finePointer && !reduceMQ.matches) {
     // Nav indicator follows hover and returns to the active section.
     navLinks.forEach(l => l.addEventListener('pointerenter', () => moveIndicator(l)));
     nav.addEventListener('pointerleave', () => moveIndicator(activeLink));
 
-    // Hero chips drift with the pointer at different depths.
-    const chips = $$('.chip');
-    const heroEl = $('.hero');
-    heroEl.addEventListener('pointermove', e => {
-      if (isPaused() || !hasGSAP) return;
-      const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
-      chips.forEach(c => gsap.to(c, { x: x * 30 * +c.dataset.depth, y: y * 24 * +c.dataset.depth, duration: 1.2, ease: 'power3.out' }));
+    // Contextual cursor: a ring that follows, grows and names the action.
+    const cursor = $('.cursor');
+    const cursorLabel = $('.cursor-label');
+    const spot = $('.spotlight');
+    if (cursor) {
+      root.classList.add('has-cursor');
+      const c = { x: innerWidth / 2, y: innerHeight / 2, tx: innerWidth / 2, ty: innerHeight / 2 };
+      let shown = false, cRaf = 0;
+      const loop = () => {
+        c.x += (c.tx - c.x) * .2; c.y += (c.ty - c.y) * .2;
+        cursor.style.transform = `translate3d(${c.x}px, ${c.y}px, 0)`;
+        cRaf = Math.abs(c.tx - c.x) + Math.abs(c.ty - c.y) > .3 ? requestAnimationFrame(loop) : 0;
+      };
+      addEventListener('pointermove', e => {
+        c.tx = e.clientX; c.ty = e.clientY;
+        if (!shown) { shown = true; c.x = c.tx; c.y = c.ty; cursor.classList.add('is-on'); }
+        if (spot) spot.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+        if (!cRaf) cRaf = requestAnimationFrame(loop);
+      }, { passive: true });
+      document.addEventListener('pointerleave', () => { shown = false; cursor.classList.remove('is-on'); });
+      document.addEventListener('pointerover', e => {
+        const target = e.target.closest('[data-cursor], a, button, input, [role="slider"]');
+        const label = target && target.dataset.cursor || '';
+        cursorLabel.textContent = label;
+        cursor.classList.toggle('is-label', !!label);
+        cursor.classList.toggle('is-link', !!target && !label);
+      });
+      addEventListener('pointerdown', () => cursor.classList.add('is-down'));
+      addEventListener('pointerup', () => cursor.classList.remove('is-down'));
+    }
+
+    // Case screenshots lean toward the cursor.
+    $$('.case-shot').forEach(shot => {
+      shot.addEventListener('pointermove', e => {
+        if (isPaused()) return;
+        const r = shot.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        shot.style.setProperty('--rx', `${y * -7}deg`); shot.style.setProperty('--ry', `${x * 9}deg`);
+        shot.style.setProperty('--px', `${(x + .5) * 100}%`); shot.style.setProperty('--py', `${(y + .5) * 100}%`);
+      }, { passive: true });
+      shot.addEventListener('pointerleave', () => ['--rx', '--ry', '--px', '--py'].forEach(p => shot.style.removeProperty(p)));
     });
 
     $$('[data-tilt]').forEach(card => {
@@ -264,17 +295,15 @@
 
   const start = () => {
     // Intro
-    const desktop = desktopMQ.matches;
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
     let chars = $$('.hero-line');
     if (hasSplit) chars = SplitText.create('.hero-line', { type: 'chars', charsClass: 'char' }).chars;
     gsap.set('.hero-line', { visibility: 'visible' });
     tl.from(chars, { yPercent: 110, duration: 1.4, stagger: .028 }, .1)
-      .fromTo('[data-intro]', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1.1, stagger: .08 }, .3)
-      .fromTo('.hero-visual', { opacity: 0, scale: .92, rotate: -6 }, { opacity: desktop ? 1 : .55, scale: 1, rotate: 0, duration: 2 }, .2);
+      .fromTo('[data-intro]', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1.1, stagger: .08 }, .3);
 
-    // Hero visual drifts as the page scrolls away
-    gsap.to('.hero-visual', { yPercent: 14, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    // Hero copy eases away as the page scrolls
+    gsap.to('.hero-copy', { yPercent: -12, opacity: .2, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
 
     // Reveals
     ScrollTrigger.batch('[data-reveal]', {
@@ -316,106 +345,4 @@
   };
   (document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1200))]) : Promise.resolve()).then(start);
 
-  /* ==========================================================================
-     Torus-knot line sculpture (Canvas 2D), batched by depth, theme-aware.
-     ========================================================================== */
-  function initFlow(canvas) {
-    if (!canvas) return null;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-    const host = canvas.parentElement;
-    const TAU = Math.PI * 2, strips = 36, steps = 200, buckets = 10;
-    let w = 0, h = 0, clock = 0, last = 0, frame = 0, visible = true;
-    const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-    let colors = {};
-    const readColors = () => {
-      const cs = getComputedStyle(root);
-      colors = { line: cs.getPropertyValue('--canvas-line').trim(), accent: cs.getPropertyValue('--canvas-accent').trim(), dot: cs.getPropertyValue('--canvas-dot').trim() };
-    };
-    readColors();
-    const center = t => { const r = 1.42 + .43 * Math.cos(3 * t); return [r * Math.cos(2 * t), r * Math.sin(2 * t), .7 * Math.sin(3 * t)]; };
-    const pts = [];
-    for (let s = 0; s < strips; s++) {
-      const row = [];
-      for (let j = 0; j <= steps; j++) {
-        const t = j / steps * TAU, c = center(t), n = center(t + .001);
-        let tx = n[0] - c[0], ty = n[1] - c[1], tz = n[2] - c[2];
-        const L = Math.hypot(tx, ty, tz); tx /= L; ty /= L; tz /= L;
-        const nn = Math.hypot(tx, ty), nx = -ty / nn, ny = tx / nn;
-        const bx = -tz * ny, by = tz * nx, bz = tx * ny - ty * nx;
-        const a = s / strips * TAU + t * 3, ca = .23 * Math.cos(a), sb = .23 * Math.sin(a);
-        row.push([c[0] + nx * ca + bx * sb, c[1] + ny * ca + by * sb, c[2] + bz * sb]);
-      }
-      pts.push(row);
-    }
-    const proj = (p, rot, out) => {
-      const ax = .94 + pointer.y * .16, ay = -.36 + Math.sin(rot * .5) * .15 + pointer.x * .2, az = -.3 + rot * .14;
-      const y1 = p[1] * Math.cos(ax) - p[2] * Math.sin(ax), z1 = p[1] * Math.sin(ax) + p[2] * Math.cos(ax);
-      const x2 = p[0] * Math.cos(ay) + z1 * Math.sin(ay), z2 = -p[0] * Math.sin(ay) + z1 * Math.cos(ay);
-      const x3 = x2 * Math.cos(az) - y1 * Math.sin(az), y3 = x2 * Math.sin(az) + y1 * Math.cos(az);
-      const sc = Math.min(w, h) / 4.9, per = 7 / (7 + z2);
-      out[0] = w * .5 + x3 * sc * per; out[1] = h * .5 + y3 * sc * per; out[2] = z2;
-      return out;
-    };
-    const paths = Array.from({ length: buckets }, () => []);
-    const A = [0, 0, 0], B = [0, 0, 0];
-    function render() {
-      if (!w || !h) return;
-      ctx.clearRect(0, 0, w, h);
-      paths.forEach(p => { p.length = 0; });
-      for (let s = 0; s < strips; s++) {
-        proj(pts[s][0], clock, A);
-        for (let j = 1; j <= steps; j++) {
-          proj(pts[s][j], clock, B);
-          const k = clamp(Math.floor((1.9 - (A[2] + B[2]) * .5) / 3.8 * buckets), 0, buckets - 1);
-          paths[k].push(A[0], A[1], B[0], B[1]);
-          A[0] = B[0]; A[1] = B[1]; A[2] = B[2];
-        }
-      }
-      ctx.lineWidth = .7;
-      for (let k = 0; k < buckets; k++) {
-        const arr = paths[k];
-        if (!arr.length) continue;
-        ctx.strokeStyle = `rgba(${colors.line},${(.1 + k / buckets * .55).toFixed(3)})`;
-        ctx.beginPath();
-        for (let i = 0; i < arr.length; i += 4) { ctx.moveTo(arr[i], arr[i + 1]); ctx.lineTo(arr[i + 2], arr[i + 3]); }
-        ctx.stroke();
-      }
-      for (let i = 0; i < 3; i++) {
-        proj(center((clock * .22 + i * TAU / 3) % TAU), clock, A);
-        ctx.beginPath(); ctx.arc(A[0], A[1], 6, 0, TAU); ctx.fillStyle = colors.dot; ctx.fill();
-        ctx.beginPath(); ctx.arc(A[0], A[1], 3, 0, TAU); ctx.fillStyle = `rgb(${colors.accent})`; ctx.fill();
-      }
-    }
-    function tick(now) {
-      frame = 0;
-      if (isPaused() || !visible || document.hidden) return;
-      if (now - last >= 30) {
-        const dt = last ? Math.min((now - last) / 1000, .06) : .03;
-        const boost = lenis ? Math.min(Math.abs(lenis.velocity) * .03, 1.2) : 0;
-        clock += dt * (.22 + boost);
-        pointer.x += (pointer.tx - pointer.x) * .06; pointer.y += (pointer.ty - pointer.y) * .06;
-        render(); last = now;
-      }
-      frame = requestAnimationFrame(tick);
-    }
-    const run = () => { cancelAnimationFrame(frame); frame = 0; last = 0; render(); if (!isPaused() && visible && !document.hidden) frame = requestAnimationFrame(tick); };
-    const resize = () => {
-      const r = host.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
-      w = r.width; h = r.height; canvas.width = Math.round(w * d); canvas.height = Math.round(h * d);
-      ctx.setTransform(d, 0, 0, d, 0, 0); render();
-    };
-    addEventListener('pointermove', e => {
-      const r = host.getBoundingClientRect();
-      pointer.tx = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1);
-      pointer.ty = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1);
-    }, { passive: true });
-    'ResizeObserver' in window ? new ResizeObserver(resize).observe(host) : addEventListener('resize', resize);
-    if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; run(); }).observe(host);
-    document.addEventListener('visibilitychange', run);
-    motionHooks.push(run);
-    themeHooks.push(() => { readColors(); render(); });
-    resize(); run();
-    return { run };
-  }
 })();

@@ -28,6 +28,7 @@ El sitio refleja esa combinación: organización, atención al detalle y apertur
 | Sección | Qué encontrarás |
 | :--- | :--- |
 | **Sobre mí** | Perfil profesional, intereses y forma de trabajar. |
+| **Proyectos** | Cuatro casos con una demo interactiva cada uno: showroom 3D de Chaná I, sitio de Estudio 21, control presupuestario de obras y facturación a mutualistas. |
 | **Experiencia** | Trayectoria en administración de obras, facturación y gestión independiente de inversiones. |
 | **Formación** | Estudios universitarios y formación técnica complementaria. |
 | **Mi enfoque** | Áreas de aporte: organización, análisis y tecnología aplicada. |
@@ -36,12 +37,14 @@ El sitio refleja esa combinación: organización, atención al detalle y apertur
 
 ## Diseño y experiencia
 
-Una estética editorial, clara y premium: **marfil, verde bosque y salvia**, con títulos en **Manrope** combinados con itálicas de **Instrument Serif**, texto en **DM Sans** y detalles en **DM Mono**. Incluye un **modo oscuro** opcional; el modo claro es el principal.
+Una estética editorial y premium en **modo oscuro**: verde pino profundo, tinta marfil, salvia y una luz cálida tomada de las ventanas encendidas de un edificio de noche. Títulos en **Manrope** combinados con itálicas de **Instrument Serif**, texto en **DM Sans** y detalles en **DM Mono**. El **modo claro** sigue disponible y la elección se recuerda.
 
 Pensado también desde la mirada de un recruiter: datos clave a primera vista, CV y contacto siempre a mano y lectura rápida.
 
 - **Navegación flotante:** menú tipo cápsula con indicador animado de sección, botones de CV y contacto, y barra de progreso. Se oculta al bajar y reaparece al subir.
-- **Portada:** nombre con animación letra por letra, escultura de líneas en Canvas que reacciona al mouse y al scroll, etiquetas flotantes con parallax y resumen en cuatro datos (trayectoria, roles, título, idiomas).
+- **Portada 3D (Three.js):** relieve de datos: los números como un terreno de líneas, con picos que respiran. El cursor levanta un pico donde apunta y el relieve se aplana al bajar.
+- **Proyectos:** cada caso con su demo: fachada interactiva de Chaná I con filtros por tipología, ficha de proyecto que se arma desde sus datos, planilla de obra que se recorre mes a mes con alertas de desvío, y flujo de facturación con y sin control previo.
+- **Cursor contextual:** un anillo que sigue al puntero, crece sobre enlaces y nombra la acción ("Abrir", "Ver", "Arrastrar"); un halo de luz suave acompaña al cursor en modo oscuro.
 - **Perfil:** retrato con marco de arco que se revela al hacer scroll, sello circular giratorio y texto que se ilumina al leerlo.
 - **Experiencia:** línea de tiempo fija que sigue la lectura, tarjetas con resumen visible y responsabilidades desplegables.
 - **Enfoque:** panel verde con ilustraciones animadas, profundidad al pasar el cursor y brillo que sigue el mouse.
@@ -57,7 +60,8 @@ Pensado también desde la mirada de un recruiter: datos clave a primera vista, C
 | **HTML5** | Estructura semántica, contenido y metadatos. |
 | **CSS3** | Sistema visual con temas claro/oscuro, layout responsive y animaciones. |
 | **JavaScript** | Interacciones, tema y preferencias de movimiento. |
-| **Canvas 2D** | Escultura de líneas de la portada. |
+| **Three.js** | Portada 3D (vía CDN jsDelivr, con importmap). |
+| **Canvas 2D** | Demo del flujo de facturación. |
 | **GSAP + ScrollTrigger + SplitText** | Animaciones ligadas al scroll (vía CDN jsDelivr). |
 | **Lenis** | Scroll suave (vía CDN jsDelivr). |
 | **Node.js** | Servidor de desarrollo local. |
@@ -71,7 +75,10 @@ No requiere instalación de paquetes ni proceso de compilación. Si las librerí
 .
 ├── index.html                  # Contenido y estructura del sitio
 ├── style.css                   # Identidad visual y diseño responsive
-├── script.js                   # Animaciones, tema e interacciones
+├── script.js                   # Animaciones, tema, cursor e interacciones
+├── hero3d.js                   # Portada 3D (Three.js): relieve de datos
+├── projects.js                 # Demos interactivas de la sección Proyectos
+├── data.js                     # Datos de Chaná I y de los proyectos de Estudio 21
 ├── server.mjs                  # Servidor de desarrollo local
 ├── package.json                # Comandos del proyecto
 ├── README.md
@@ -79,7 +86,9 @@ No requiere instalación de paquetes ni proceso de compilación. Si las librerí
     ├── CV_Santiago_Abella.pdf   # Currículum descargable
     ├── favicon.svg             # Identidad del sitio en el navegador
     └── img/
-        └── santiago-abella.jpg # Fotografía de perfil
+        ├── santiago-abella.jpg # Fotografía de perfil
+        └── proyectos/
+            └── chana-noche.jpg # Captura del showroom de Chaná I
 ```
 
 ## Ejecución local
@@ -106,7 +115,10 @@ El contenido y el diseño están organizados para facilitar futuras actualizacio
 | :--- | :--- |
 | Perfil, experiencia, formación y contacto | `index.html` |
 | Colores (variables en `:root`), tipografías y distribución | `style.css` |
-| Animaciones, tema y escultura de la portada | `script.js` |
+| Animaciones, tema y cursor | `script.js` |
+| Portada 3D | `hero3d.js` |
+| Casos de la sección Proyectos | `index.html` (textos) y `projects.js` (demos) |
+| Unidades de Chaná I y proyectos de Estudio 21 | `data.js` |
 | Currículum descargable | `assets/CV_Santiago_Abella.pdf` |
 
 Al reemplazar el PDF, conservar su nombre permite mantener los enlaces de descarga existentes.
