@@ -2,10 +2,11 @@
   "name": "santiago-abella-portfolio-empresarial",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Portfolio profesional de Santiago Abella — Administración y negocios",
   "scripts": {
     "dev": "node server.mjs",
     "start": "node server.mjs",
-    "check": "node --check script.js && node --check projects.js && node --check data.js && node --check hero3d.js && node --check server.mjs"
+    "check": "node --check js/main.js && node --check js/escena.js && node --check js/edificio.js && node --check js/showroom.js && node --check js/visuales.js && node --check server.mjs"
   }
 }
