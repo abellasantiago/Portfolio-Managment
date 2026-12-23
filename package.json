@@ -7,6 +7,6 @@
   "scripts": {
     "dev": "node server.mjs",
     "start": "node server.mjs",
-    "check": "node --check js/main.js && node --check js/escena.js && node --check js/edificio.js && node --check js/showroom.js && node --check js/visuales.js && node --check server.mjs"
+    "check": "node --check js/main.js && node --check js/edificio.js && node --check js/modelo.js && node --check js/showroom.js && node --check js/piezas.js && node --check js/aptitudes.js && node --check js/proyectos.js && node --check server.mjs"
   }
 }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Santiago Abella, Licenciado en Dirección de Empresas</title>
   <meta name="description" content="Currículum y proyectos de Santiago Abella, Licenciado en Dirección de Empresas en Montevideo. Administración, control financiero y gestión de proyectos, con formación en programación.">
-  <meta name="theme-color" content="#0a2420">
+  <meta name="theme-color" content="#a9cdf2">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Santiago Abella, Licenciado en Dirección de Empresas">
   <meta property="og:description" content="Administración, control financiero y gestión de proyectos, con formación en programación.">
@@ -15,7 +15,7 @@
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Santiago Abella, Licenciado en Dirección de Empresas, sobre una maqueta 3D de Montevideo">
+  <meta property="og:image:alt" content="Santiago Abella, Licenciado en Dirección de Empresas, y su retrato hecho con piezas de colores">
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:locale" content="es_UY">
   <link rel="canonical" href="https://abellasantiago.github.io/Portfolio-Managment/">
@@ -24,8 +24,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="preload" href="assets/maqueta/edificio.json" as="fetch" crossorigin>
-  <link rel="preload" href="assets/maqueta/barrio.json" as="fetch" crossorigin>
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/", "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.mjs" } }</script>
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
   <script>document.documentElement.classList.add('js');</script>
@@ -34,8 +32,6 @@
 </head>
 <body>
   <a href="#contenido" class="saltar">Saltar al contenido</a>
-  <div class="cielo" aria-hidden="true"></div>
-  <canvas class="maqueta" aria-hidden="true"></canvas>
 
   <header class="barra">
     <div class="ancho">
@@ -55,236 +51,130 @@
 
   <main id="contenido" tabindex="-1">
     <section class="inicio" id="inicio">
-      <h1>Santiago Abella</h1>
-      <a class="obra" href="#chana" data-obra>Chaná I, modelo propio</a>
+      <canvas aria-hidden="true" data-retrato></canvas>
+      <h1>Santiago <span>Abella</span></h1>
+      <p class="cargo">Licenciado en Dirección de&nbsp;Empresas</p>
       <div class="presenta">
-        <div class="ancho">
-          <p class="cargo">Licenciado en Dirección de&nbsp;Empresas</p>
-          <div class="presenta-texto">
-            <p class="resumen">Trabajo en administración, control financiero y gestión de proyectos. También programo, y lo uso para mejorar los procesos que manejo.</p>
-            <div class="acciones">
-              <a class="boton boton-claro" href="assets/CV_Santiago_Abella.pdf" download>Descargar CV</a>
-              <a class="boton boton-linea" href="#contacto">Contactarme</a>
-            </div>
-          </div>
+        <p>Administración, control financiero y gestión de proyectos, con formación en programación.</p>
+        <div class="acciones">
+          <a class="boton" href="assets/CV_Santiago_Abella.pdf" download>Descargar CV</a>
+          <a class="boton boton-linea" href="#contacto">Contactarme</a>
         </div>
       </div>
     </section>
 
-    <div class="papel hoja-inicio">
-      <section class="ancho seccion perfil" id="perfil">
-        <h2 class="titular">Perfil</h2>
-        <div class="retrato"><img src="assets/img/santiago-abella-recorte.webp" width="540" height="750" alt="Retrato de Santiago Abella"></div>
-        <div class="perfil-texto">
-          <p class="lectura" data-lectura>Administro obras, presupuestos y proveedores. Cuando un proceso se puede simplificar, programo la herramienta.</p>
-          <div class="perfil-detalle">
-            <p>Soy Licenciado en Dirección de Empresas. Trabajo en un estudio de arquitectura y llevo la facturación de un laboratorio.</p>
-            <p>Estudié desarrollo de software y lo aplico en mi trabajo de todos los días.</p>
-          </div>
-        </div>
-        <dl class="claves">
-          <div><dt>Trabajo actual</dt><dd>Administración y gestión de obras en Estudio 21</dd></div>
-          <div><dt>Ubicación</dt><dd>Montevideo, Uruguay</dd></div>
-          <div><dt>Idiomas</dt><dd>Español nativo, inglés avanzado</dd></div>
-        </dl>
-      </section>
+    <section class="ancho seccion perfil" id="perfil">
+      <h2 class="oculto">Perfil</h2>
+      <p data-lectura>Soy Licenciado <img src="assets/img/santiago-abella-recorte.webp" width="540" height="750" alt="Retrato de Santiago Abella"> en Dirección de Empresas. Trabajo en la administración de un estudio de arquitectura y llevo la facturación de un laboratorio.</p>
+      <p data-lectura>También estudié desarrollo de software, y lo aplico en mi trabajo de todos los días.</p>
+    </section>
 
-      <section class="ancho seccion" id="experiencia">
-        <h2 class="titular">Experiencia</h2>
-        <ol class="trabajos">
-          <li class="trabajo trabajo-obras">
-            <div class="trabajo-texto">
-              <p class="fecha">2023 a hoy</p>
-              <h3>Responsable de Administración y Gestión de Obras</h3>
-              <p class="lugar">Estudio 21, estudio de arquitectura</p>
-              <ul>
-                <li>Administro varias obras en simultáneo y coordino plazos, documentación y prioridades.</li>
-                <li>Diseñé los sistemas de seguimiento en Excel para el control presupuestario y la trazabilidad de los gastos de cada obra.</li>
-                <li>Gestiono compras y materiales: cotización, selección de proveedores y seguimiento de pedidos.</li>
-                <li>Soy el nexo entre dirección, obra y proveedores.</li>
-                <li>Desarrollé el <a href="#sitio">sitio web del estudio</a> y el <a href="#chana">showroom 3D de Chaná I</a>.</li>
-              </ul>
-            </div>
-            <div class="fotos" role="img" aria-label="Cuatro obras de Estudio 21: Terrazas de Cajal, Vila Rodona, Terrazas de Italia y Cavas de Haedo">
-              <div><img src="assets/img/obras/cajal.webp" width="640" height="800" alt="" loading="lazy" decoding="async"><img src="assets/img/obras/italia.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></div>
-              <div><img src="assets/img/obras/rodona.webp" width="640" height="800" alt="" loading="lazy" decoding="async"><img src="assets/img/obras/haedo.webp" width="640" height="800" alt="" loading="lazy" decoding="async"></div>
-            </div>
-          </li>
-          <li class="trabajo trabajo-laboratorio">
-            <div class="trabajo-texto">
-              <p class="fecha">2022 a hoy</p>
-              <h3>Administración y Facturación</h3>
-              <p class="lugar">Laboratorio Carmen Álvarez, anatomía patológica y ginecológica</p>
-              <ul>
-                <li>Cargo y controlo las órdenes de estudio en el sistema del laboratorio.</li>
-                <li>Facturo y gestiono la cobranza a mutualistas de todo el país.</li>
-              </ul>
-            </div>
-            <canvas class="celulas" data-celulas width="900" height="900" aria-hidden="true"></canvas>
-          </li>
-          <li class="trabajo trabajo-inversiones">
-            <div class="trabajo-texto">
-              <p class="fecha">2018 a 2022</p>
-              <h3>Gestión de Portafolio de Inversiones</h3>
-              <p class="lugar">Actividad independiente, mercados de activos digitales</p>
-              <ul>
-                <li>Administré un portafolio propio con criterios de diversificación.</li>
-                <li>Analicé mercado y valuación de activos para decidir compras y ventas.</li>
-                <li>Gestioné el riesgo en contextos de alta volatilidad, con límites de exposición y seguimiento continuo.</li>
-              </ul>
-            </div>
-            <svg class="abanico" data-abanico viewBox="0 0 600 460" aria-hidden="true"></svg>
-          </li>
-        </ol>
-      </section>
+    <section class="ancho seccion" id="experiencia">
+      <h2>Experiencia</h2>
+      <div class="trabajos">
+        <details class="trabajo" open>
+          <summary><span class="fecha">2023 a hoy</span><h3>Responsable de Administración y Gestión de Obras <span class="lugar">Estudio 21, estudio de arquitectura</span></h3></summary>
+          <ul>
+            <li>Administro varias obras en simultáneo y coordino plazos, documentación y prioridades.</li>
+            <li>Diseñé los sistemas de seguimiento en Excel para el control presupuestario y la trazabilidad de los gastos.</li>
+            <li>Gestiono compras y materiales: cotización, selección de proveedores y seguimiento de pedidos.</li>
+            <li>Soy el nexo entre dirección, obra y proveedores.</li>
+            <li>Desarrollé el <a href="#sitio">sitio web del estudio</a> y el <a href="#chana">showroom 3D de Chaná I</a>.</li>
+          </ul>
+        </details>
+        <details class="trabajo">
+          <summary><span class="fecha">2022 a hoy</span><h3>Administración y Facturación <span class="lugar">Laboratorio Carmen Álvarez, anatomía patológica y ginecológica</span></h3></summary>
+          <ul>
+            <li>Cargo y controlo las órdenes de estudio en el sistema del laboratorio.</li>
+            <li>Facturo y gestiono la cobranza a mutualistas de todo el país.</li>
+          </ul>
+        </details>
+        <details class="trabajo">
+          <summary><span class="fecha">2018 a 2022</span><h3>Gestión de Portafolio de Inversiones <span class="lugar">Actividad independiente, mercados de activos digitales</span></h3></summary>
+          <ul>
+            <li>Administré un portafolio propio con criterios de diversificación.</li>
+            <li>Analicé mercado y valuación de activos para decidir compras y ventas.</li>
+            <li>Gestioné el riesgo en contextos de alta volatilidad, con límites de exposición y seguimiento continuo.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
 
-      <section class="ancho seccion seccion-proyectos" id="proyectos">
-        <h2 class="titular">Proyectos</h2>
-        <article class="proyecto" id="chana">
-          <div>
-            <h3>Showroom 3D de Chaná I</h3>
-            <p class="lugar">Estudio 21, 2026</p>
-            <p class="destacado">Un recorrido 3D para vender las 35 unidades de un edificio antes de construirlo.</p>
-          </div>
-          <div>
-            <ul>
-              <li>Armé el modelo a partir de los planos del proyecto ejecutivo, con sus 35 unidades amuebladas.</li>
-              <li>Cada unidad tiene su ficha con superficies, tipología y orientación.</li>
-              <li>Sumé el entorno urbano real con datos abiertos de la Intendencia de Montevideo.</li>
-            </ul>
-            <p class="tecnica">Hecho con Three.js, WebGL y datos abiertos.</p>
-            <div class="acciones"><a class="boton" href="https://claude.ai/artifact/CGgKzezBeTm1ifcuuZnQts" target="_blank" rel="noopener noreferrer">Abrir el showroom completo</a></div>
+    <section class="ancho seccion" id="proyectos">
+      <h2>Proyectos</h2>
+      <div class="proyectos">
+        <article class="proyecto" id="chana" data-proyecto>
+          <div class="marco"><div class="demo demo-chana" data-demo><canvas aria-hidden="true" data-edificio></canvas></div></div>
+          <div class="proyecto-pie">
+            <div><h3><button type="button" aria-haspopup="dialog" data-abrir="ficha-chana">Showroom 3D de Chaná I</button></h3><p>Un recorrido 3D para vender un edificio antes de construirlo.</p></div>
+            <span class="mas" aria-hidden="true"></span>
           </div>
         </article>
-      </section>
-    </div>
-
-    <section class="ventana" aria-label="Demo del showroom de Chaná I" data-ventana>
-      <div class="ventana-fija">
-        <p class="cargando" data-cargando role="status">Cargando el edificio</p>
-        <div class="hueco" aria-hidden="true"></div>
-        <div class="ancho ventana-capa">
-          <div class="control" data-showroom>
-            <div class="control-cabeza">
-              <p class="control-titulo" id="t-piso">Elegí un piso</p>
-              <button class="llave" type="button" role="switch" aria-checked="false" data-noche><span aria-hidden="true"></span>De noche</button>
+        <article class="proyecto" id="sitio" data-proyecto>
+          <div class="marco"><div class="demo demo-sitio" data-demo>
+            <div class="mesa">
+              <div class="monitor"><span><img src="assets/img/proyectos/sitio-escritorio.webp" width="1360" height="4023" alt="" loading="lazy" decoding="async"></span></div>
+              <div class="telefono"><span><img src="assets/img/proyectos/sitio-telefono.webp" width="640" height="5225" alt="" loading="lazy" decoding="async"></span></div>
             </div>
-            <div class="segmentos" role="group" aria-labelledby="t-piso" data-pisos>
-              <button type="button" aria-pressed="true" data-piso="">Todos</button>
-              <button type="button" aria-pressed="false" data-piso="PB">PB</button>
-              <button type="button" aria-pressed="false" data-piso="N1">1</button>
-              <button type="button" aria-pressed="false" data-piso="N2">2</button>
-              <button type="button" aria-pressed="false" data-piso="N3">3</button>
-            </div>
-            <div class="unidades" data-unidades hidden></div>
-            <div class="ficha" data-ficha aria-live="polite"></div>
-          </div>
-          <p class="pista" data-pista>Arrastrá para girar. Tocá una unidad para ver su ficha.</p>
-        </div>
-      </div>
-    </section>
-
-    <div class="papel">
-      <section class="ancho seccion-proyectos segundo">
-        <article class="proyecto" id="sitio">
-          <div>
-            <h3>Sitio web de Estudio 21</h3>
-            <p class="lugar">Estudio 21, 2026</p>
-            <p class="destacado">El sitio del estudio, rehecho para que publicar una obra sea completar una ficha.</p>
-            <div class="acciones">
-              <a class="boton" href="https://abellasantiago.github.io/Estudio-21/" target="_blank" rel="noopener noreferrer">Navegar el sitio</a>
-            </div>
-          </div>
-          <div>
-            <ul>
-              <li>Pasé el sitio de WordPress a páginas estáticas, más rápidas y fáciles de mantener.</li>
-              <li>Publiqué 10 obras, cada una con ficha, galería y mapa de situación.</li>
-              <li>Cada cambio pasa por 57 pruebas automáticas y se publica solo.</li>
-            </ul>
-            <p class="tecnica">Hecho con Astro, TypeScript y GitHub Actions.</p>
+          </div></div>
+          <div class="proyecto-pie">
+            <div><h3><button type="button" aria-haspopup="dialog" data-abrir="ficha-sitio">Sitio web de Estudio 21</button></h3><p>El sitio del estudio, rehecho para publicar de forma simple.</p></div>
+            <span class="mas" aria-hidden="true"></span>
           </div>
         </article>
-      </section>
-    </div>
-
-    <section class="pantallas" aria-label="Vista del sitio de Estudio 21" data-pantallas>
-      <div class="pantallas-fija">
-        <div class="mesa">
-          <div class="monitor"><span><img src="assets/img/proyectos/sitio-escritorio.webp" width="1360" height="4023" alt="El sitio de Estudio 21 en una computadora" loading="lazy" decoding="async"></span></div>
-          <div class="telefono"><span><img src="assets/img/proyectos/sitio-telefono.webp" width="640" height="5225" alt="El mismo sitio en un celular" loading="lazy" decoding="async"></span></div>
-        </div>
       </div>
     </section>
 
-    <div class="papel">
-      <section class="ancho seccion" id="educacion">
-        <h2 class="titular">Educación</h2>
-        <ol class="linea" data-linea>
-          <li class="tramo tramo-liceo" style="--a:0; --d:1">
-            <div class="tramo-barra"><span>2014</span></div>
-            <div class="tramo-texto"><h3>Bachillerato</h3><p class="lugar">Colegio y Liceo Pedro Poveda</p></div>
+    <section class="seccion bloque bloque-manteca" id="educacion">
+      <div class="ancho educacion">
+      <div>
+        <h2>Educación</h2>
+        <ol class="estudios" data-estudios>
+          <li>
+            <h3>Tecnicatura en Desarrollo de Software</h3>
+            <p>Universidad Católica del Uruguay</p>
+            <p>2025 a 2026, cursado parcial</p>
           </li>
-          <li class="tramo tramo-lic" style="--a:2; --d:5">
-            <div class="tramo-barra"><span>2016 a 2020</span></div>
-            <div class="tramo-texto"><h3>Licenciatura en Dirección de Empresas</h3><p class="lugar">Universidad Católica del Uruguay. Título obtenido</p></div>
+          <li>
+            <h3>Licenciatura en Dirección de Empresas</h3>
+            <p>Universidad Católica del Uruguay</p>
+            <p>2016 a 2020, título obtenido</p>
           </li>
-          <li class="tramo tramo-tec" style="--a:11; --d:2">
-            <div class="tramo-barra"><span>2025 a 2026</span></div>
-            <div class="tramo-texto"><h3>Tecnicatura en Desarrollo de Software</h3><p class="lugar">Universidad Católica del Uruguay. Cursado parcial</p></div>
+          <li>
+            <h3>Bachillerato</h3>
+            <p>Colegio y Liceo Pedro Poveda</p>
+            <p>2014</p>
           </li>
         </ol>
-      </section>
+      </div>
+      <canvas aria-hidden="true" data-forma></canvas>
+      </div>
+    </section>
 
-      <section class="ancho seccion" id="aptitudes">
-        <h2 class="titular">Aptitudes</h2>
-        <div class="mosaico">
-          <div class="pieza pieza-excel">
-            <div><h3>Herramientas</h3><p>Microsoft Excel avanzado, gestión documental e inteligencia artificial aplicada.</p></div>
-            <div class="planilla" data-planilla aria-hidden="true">
-              <p class="formula"><i>fx</i><span></span></p>
-              <table>
-                <tr><th></th><th>Rubro</th><th>Previsto</th><th>Gastado</th><th>Desvío</th></tr>
-                <tr><th>2</th><td>Estructura</td><td>420</td><td>412</td><td>−2 %</td></tr>
-                <tr><th>3</th><td>Albañilería</td><td>260</td><td>265</td><td>2 %</td></tr>
-                <tr><th>4</th><td>Sanitaria</td><td>140</td><td>158</td><td>13 %</td></tr>
-                <tr><th>5</th><td>Eléctrica</td><td>120</td><td>119</td><td>−1 %</td></tr>
-                <tr><th>6</th><td>Aberturas</td><td>180</td><td>183</td><td>2 %</td></tr>
-              </table>
-              <p class="hoja">Obra de ejemplo</p>
-            </div>
-          </div>
-          <div class="pieza pieza-codigo">
-            <div><h3>Programación</h3><p>Python, C# y .NET, JavaScript, Three.js, Astro, Git y GitHub.</p></div>
-            <pre aria-hidden="true"><code><b>for</b> obra <b>in</b> obras:
-    <b>for</b> rubro <b>in</b> obra.rubros:
-        <b>if</b> rubro.desvio &gt; <u>0.10</u>:
-            avisar(obra, rubro)</code><samp>Sanitaria: 13 % sobre lo previsto</samp></pre>
-          </div>
-          <div class="pieza pieza-gestion">
-            <h3>Gestión</h3>
-            <ul class="tildes"><li>Gestión administrativa integral</li><li>Gestión de proyectos</li><li>Compras y proveedores</li><li>Organización y trazabilidad</li></ul>
-          </div>
-          <div class="pieza pieza-finanzas">
-            <div><h3>Finanzas</h3><p>Control financiero y presupuestario, facturación, cobranza y análisis de riesgo.</p></div>
-            <div class="barras" aria-hidden="true"><i style="--v:.42"></i><i style="--v:.55"></i><i style="--v:.5"></i><i style="--v:.7"></i><i style="--v:.64"></i><i style="--v:.82"></i><i style="--v:.94"></i></div>
-          </div>
-          <div class="pieza pieza-idiomas">
-            <h3>Idiomas</h3>
-            <dl><div><dt>Hola</dt><dd>Español nativo</dd></div><div><dt>Hello</dt><dd>Inglés avanzado</dd></div></dl>
-          </div>
-          <p class="pieza pieza-personales">Resolución de problemas, trabajo en equipo y autonomía.</p>
-        </div>
-      </section>
-    </div>
-
-    <section class="contacto" id="contacto">
+    <section class="seccion bloque bloque-verde" id="aptitudes">
       <div class="ancho">
-        <h2 class="titular">Contacto</h2>
+        <div class="aptitudes-cabeza">
+          <h2>Aptitudes</h2>
+          <button class="boton boton-claro" type="button" data-ordenar hidden>Ordenar</button>
+        </div>
+        <ul class="aptitudes" data-aptitudes>
+          <li class="grupo" style="--c:var(--manteca)"><h3 class="ficha-apt">Gestión</h3><ul><li class="ficha-apt">Administración integral</li><li class="ficha-apt">Gestión de proyectos</li><li class="ficha-apt">Compras y proveedores</li><li class="ficha-apt">Organización y trazabilidad</li></ul></li>
+          <li class="grupo" style="--c:var(--mandarina)"><h3 class="ficha-apt">Finanzas</h3><ul><li class="ficha-apt">Control financiero</li><li class="ficha-apt">Control presupuestario</li><li class="ficha-apt">Facturación y cobranza</li><li class="ficha-apt">Análisis de riesgo</li></ul></li>
+          <li class="grupo" style="--c:var(--cielo)"><h3 class="ficha-apt">Herramientas</h3><ul><li class="ficha-apt">Microsoft Excel avanzado</li><li class="ficha-apt">Gestión documental</li><li class="ficha-apt">Inteligencia artificial aplicada</li></ul></li>
+          <li class="grupo" style="--c:var(--menta)"><h3 class="ficha-apt">Programación</h3><ul><li class="ficha-apt">Python</li><li class="ficha-apt">C# y .NET</li><li class="ficha-apt">JavaScript</li><li class="ficha-apt">Three.js</li><li class="ficha-apt">Astro</li><li class="ficha-apt">Git y GitHub</li></ul></li>
+          <li class="grupo" style="--c:var(--rosa)"><h3 class="ficha-apt">Idiomas</h3><ul><li class="ficha-apt">Español nativo</li><li class="ficha-apt">Inglés avanzado</li></ul></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="contacto bloque" id="contacto">
+      <div class="ancho">
+        <h2 class="oculto">Contacto</h2>
         <div>
           <p class="contacto-frase">Estoy abierto a nuevas oportunidades. Escribime y coordinamos una charla.</p>
           <a class="mail" href="mailto:santiagoabella.f@gmail.com">santiagoabella.f@gmail.com</a>
           <div class="acciones">
-            <button class="boton boton-claro" type="button" data-copiar="santiagoabella.f@gmail.com">Copiar email</button>
+            <button class="boton" type="button" data-copiar="santiagoabella.f@gmail.com">Copiar email</button>
             <a class="boton boton-linea" href="assets/CV_Santiago_Abella.pdf" download>Descargar CV</a>
           </div>
           <dl class="contacto-datos">
@@ -297,6 +187,64 @@
       <footer class="ancho pie"><span>Santiago Abella, 2026</span><a href="#inicio">Volver al inicio</a></footer>
     </section>
   </main>
+
+  <dialog class="ficha-proyecto" id="ficha-chana" aria-labelledby="t-chana" data-lenis-prevent>
+    <button class="cerrar" type="button" aria-label="Cerrar" data-cerrar></button>
+    <div class="escenario" data-lugar>
+      <p class="cargando" data-cargando role="status"></p>
+      <div class="control" data-showroom>
+        <div class="control-cabeza">
+          <p class="control-titulo" id="t-piso">Elegí un piso</p>
+          <button class="llave" type="button" role="switch" aria-checked="false" data-noche><span aria-hidden="true"></span>De noche</button>
+        </div>
+        <div class="segmentos" role="group" aria-labelledby="t-piso" data-pisos>
+          <button type="button" aria-pressed="true" data-piso="">Todos</button>
+          <button type="button" aria-pressed="false" data-piso="PB">PB</button>
+          <button type="button" aria-pressed="false" data-piso="N1">1</button>
+          <button type="button" aria-pressed="false" data-piso="N2">2</button>
+          <button type="button" aria-pressed="false" data-piso="N3">3</button>
+        </div>
+        <div class="unidades" data-unidades hidden></div>
+        <div class="ficha" data-ficha aria-live="polite"></div>
+      </div>
+      <p class="pista" data-pista>Arrastrá para girar. Tocá una unidad para ver su ficha.</p>
+    </div>
+    <div class="detalle">
+      <div>
+        <h2 id="t-chana" tabindex="-1">Showroom 3D de Chaná I</h2>
+        <p class="lugar">Estudio 21, 2026</p>
+        <div class="acciones"><a class="boton" href="https://claude.ai/artifact/CGgKzezBeTm1ifcuuZnQts" target="_blank" rel="noopener noreferrer">Abrir el showroom completo</a></div>
+      </div>
+      <div>
+        <ul>
+          <li>Armé el modelo a partir de los planos del proyecto ejecutivo, con sus 35 unidades amuebladas.</li>
+          <li>Cada unidad tiene su ficha con superficies, tipología y orientación.</li>
+          <li>Sumé el entorno urbano real con datos abiertos de la Intendencia de Montevideo.</li>
+        </ul>
+        <p class="tecnica">Hecho con Three.js, WebGL y datos abiertos.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="ficha-proyecto" id="ficha-sitio" aria-labelledby="t-sitio" data-lenis-prevent>
+    <button class="cerrar" type="button" aria-label="Cerrar" data-cerrar></button>
+    <div class="recorrido">
+      <div class="recorrido-fijo">
+        <div class="detalle">
+          <h2 id="t-sitio" tabindex="-1">Sitio web de Estudio 21</h2>
+          <p class="lugar">Estudio 21, 2026</p>
+          <ul>
+            <li>Pasé el sitio de WordPress a páginas estáticas, más rápidas y fáciles de mantener.</li>
+            <li>Publiqué 10 obras, cada una con ficha, galería y mapa de situación.</li>
+            <li>Cada cambio pasa por 57 pruebas automáticas y se publica solo.</li>
+          </ul>
+          <p class="tecnica">Hecho con Astro, TypeScript y GitHub Actions.</p>
+          <div class="acciones"><a class="boton" href="https://abellasantiago.github.io/Estudio-21/" target="_blank" rel="noopener noreferrer">Navegar el sitio</a></div>
+        </div>
+        <div class="escenario" data-lugar><p class="pista">Desplazá para recorrer el sitio.</p></div>
+      </div>
+    </div>
+  </dialog>
 
 </body>
 </html>

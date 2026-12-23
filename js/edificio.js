@@ -1,19 +1,37 @@
 /* ==========================================================================
    Chaná I, el edificio real: el mismo modelo del showroom, simplificado y
-   comprimido (assets/maqueta/chana.bin). Se descarga recién al acercarse a
-   Proyectos y dibuja en el mismo lienzo que la portada.
+   comprimido (assets/maqueta/chana.bin, ver modelo.js). Se prepara recién al
+   acercarse a Proyectos. Vive en la tarjeta y, al abrirla, en la ficha grande.
    ========================================================================== */
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { Prismas } from './escena.js';
+import { cargarModelo } from './modelo.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = t => 1 - Math.pow(1 - clamp(t), 3);
-const DIA = new THREE.Color(0xdfe4e5), NOCHE = new THREE.Color(0x0c1f1b), ACENTO = 0x1f8a70;
+const DIA = new THREE.Color(0xd3dedb), NOCHE = new THREE.Color(0x0c1f1b), ACENTO = 0x1f8a70;
 const ORDEN = ['PB', 'N1', 'N2', 'N3', 'AZ'];
+
+/** Volúmenes simples a partir de contornos: las unidades que se tocan. */
+const area = r => { let s = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) s += r[j][0] * r[i][1] - r[i][0] * r[j][1]; return s / 2; };
+class Prismas {
+  p = []; n = [];
+  tri(a, b, c, n) { this.p.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) this.n.push(...n); }
+  prisma(contornos, y0, y1) {
+    const anillos = contornos.map((f, i) => { const r = []; for (let k = 0; k < f.length; k += 2) r.push([f[k], f[k + 1]]); return (area(r) > 0) === (i === 0) ? r : r.reverse(); });
+    for (const r of anillos) r.forEach((a, i) => {
+      const b = r[(i + 1) % r.length], ex = b[0] - a[0], ez = b[1] - a[1], L = Math.hypot(ex, ez); if (L < .01) return;
+      const n = [ez / L, 0, -ex / L], A = [a[0], y0, a[1]], B = [b[0], y0, b[1]], C = [b[0], y1, b[1]], D = [a[0], y1, a[1]]; this.tri(A, C, B, n); this.tri(A, D, C, n);
+    });
+    const v = anillos.map(r => r.map(q => new THREE.Vector2(...q))), todos = v.flat();
+    for (const t of THREE.ShapeUtils.triangulateShape(v[0], v.slice(1))) {
+      let [a, b, c] = t.map(i => todos[i]); if ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) > 0) [b, c] = [c, b];
+      this.tri([a.x, y1, a.y], [b.x, y1, b.y], [c.x, y1, c.y], [0, 1, 0]);
+    }
+  }
+  geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); return g; }
+}
 
 /* La cámara baja mientras el edificio se arma, piso por piso. */
 const VISTA = {
@@ -25,19 +43,11 @@ const VISTA = {
 /* La preparación se reparte en varios cuadros para que el scroll no se trabe. */
 const respiro = () => new Promise(r => setTimeout(r, 24));
 
-async function bajar(url, avance) {
-  const r = await fetch(url); if (!r.ok) throw new Error(url);
-  const total = +r.headers.get('content-length') || 1.3e6, partes = []; let n = 0;
-  for (const rd = r.body.getReader(); ;) { const { done, value } = await rd.read(); if (done) break; partes.push(value); n += value.length; avance(clamp(n / total)); }
-  let b = new Blob(partes); const m = new Uint8Array(await b.slice(0, 2).arrayBuffer());
-  if (m[0] === 0x1f && m[1] === 0x8b) b = await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
-  return b.arrayBuffer();
-}
-
-export async function crearEdificio(renderer, { chico = false, avance = () => {} } = {}) {
+export async function crearEdificio(canvas, { chico = false, avance = () => {} } = {}) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }), dpr = Math.min(devicePixelRatio, chico ? 1.5 : 1.75);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const base = new URL('../assets/maqueta/', import.meta.url);
-  const [buf, E] = await Promise.all([bajar(new URL('chana.bin', base), avance), fetch(new URL('edificio.json', base)).then(r => r.json())]);
-  const { scene: modelo } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buf, '');
+  const [modelo, E] = await Promise.all([cargarModelo(avance), fetch(new URL('edificio.json', base)).then(r => r.json())]);
 
   await respiro();
   const scene = new THREE.Scene(), fondo = new THREE.Color().copy(DIA); scene.background = fondo;
@@ -100,7 +110,7 @@ export async function crearEdificio(renderer, { chico = false, avance = () => {}
 
   /* --- Estado -------------------------------------------------------------------------------- */
   const mouse = { x: 0, y: 0, sx: 0, sy: 0, ndc: new THREE.Vector2(9, 9) }, giro = { v: 0, to: 0 }, pisoSel = { id: null, k: 0 }, sube = Object.fromEntries(ORDEN.map(k => [k, 0]));
-  let W = 1, H = 1, retrato = false, p = 0, noche = 0, nocheTo = 0, sel = null, hov = null, borde = null, sucia = true, firma = '';
+  let W = 1, H = 1, retrato = false, tarjeta = true, p = 0, noche = 0, nocheTo = 0, sel = null, hov = null, borde = null, sucia = true, firma = '';
   const v3 = (f, t) => new THREE.Vector3(...VISTA.a[f].map((v, i) => lerp(v, VISTA.b[f][i], t)));
 
   function aplicar(dt, quieto) {
@@ -125,13 +135,14 @@ export async function crearEdificio(renderer, { chico = false, avance = () => {}
     const look = v3('look', t), sph = new THREE.Spherical().setFromVector3(v3('pos', t).sub(look));
     let fov = lerp(VISTA.a.fov, VISTA.b.fov, t), x = lerp(VISTA.a.x, VISTA.b.x, t), y = lerp(VISTA.a.y, VISTA.b.y, t) - pisoSel.k * .055;
     // ventanas más cuadradas: se abre el plano y sube el edificio, para que entre entero junto al panel
-    const cuad = retrato ? 1 : Math.max(1, 1.62 / (W / H));
+    const cuad = retrato || tarjeta ? 1 : Math.max(1, 1.62 / (W / H));
     if (cuad > 1) { fov = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * cuad)); y -= Math.min(.16, (cuad - 1) * .45); }
-    if (retrato) {
+    if (tarjeta) { x = 0; y = .015; fov = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(12.5)) * Math.max(1, 1.45 / (W / H)))); }
+    else if (retrato) {
       x = VISTA.m.x; fov = VISTA.m.fov;
       if (borde) { const libre = Math.max(110, borde[1] - borde[0]); y = (borde[0] + borde[1]) / 2 / H - .5; fov = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * Math.max(1, .5 * H / libre, .8 * H / W))); }
     }
-    sph.theta += giro.v + mouse.sx * .05; sph.phi = clamp(sph.phi - mouse.sy * .03 - pisoSel.k * .42, .2, 1.5); sph.radius *= 1 - pisoSel.k * .06;
+    sph.theta += giro.v + mouse.sx * (tarjeta ? .42 : .05); sph.phi = clamp(sph.phi - mouse.sy * .03 - pisoSel.k * .42, .2, 1.5); sph.radius *= 1 - pisoSel.k * .06;
     camera.position.setFromSpherical(sph).add(look); camera.lookAt(look); camera.fov = fov; camera.aspect = W / H;
     camera.setViewOffset(W, H, -x * W, -y * H, W, H); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     if (mov) renderer.shadowMap.needsUpdate = true;
@@ -156,11 +167,14 @@ export async function crearEdificio(renderer, { chico = false, avance = () => {}
 
   return {
     unidades,
-    medir() { const c = renderer.domElement; W = c.clientWidth || innerWidth; H = c.clientHeight || innerHeight; retrato = W / H < .85; sucia = true; },
+    medir() { W = canvas.clientWidth || 1; H = canvas.clientHeight || 1; retrato = W / H < .85; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); sucia = true; },
+    /** En la tarjeta el edificio va centrado y gira con el cursor; en la ficha deja lugar al panel. */
+    enTarjeta(v) { tarjeta = v; giro.to = giro.v = 0; borde = null; mouse.x = mouse.y = 0; if (v) { mouse.sx = mouse.sy = 0; } sucia = true; },
     avance(v) { p = v; },
     /** Avanza y dibuja si algo cambió, o si se lo piden por venir de la otra escena. */
     cuadro(dt, quieto, forzar) { if (forzar) renderer.shadowMap.needsUpdate = true; if (!aplicar(dt, quieto) && !sucia && !forzar) return false; sucia = false; dibujar(); return true; },
-    mouse(x, y) { mouse.x = x / W * 2 - 1; mouse.y = y / H * 2 - 1; mouse.ndc.set(mouse.x, -mouse.y); },
+    mouse(x, y) { const r = canvas.getBoundingClientRect(); mouse.x = clamp((x - r.left) / r.width * 2 - 1, -1, 1); mouse.y = clamp((y - r.top) / r.height * 2 - 1, -1, 1); mouse.ndc.set((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2); },
+    centrar() { mouse.x = mouse.y = 0; },
     pasar() {
       ray.setFromCamera(mouse.ndc, camera);
       const r = ray.intersectObjects(picks.filter(q => q.parent.visible && (!pisoSel.id || q.userData.u.f === pisoSel.id)), false)[0], u = r ? r.object.userData.u : null;
