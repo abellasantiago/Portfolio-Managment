@@ -13,29 +13,31 @@ const menosMov = matchMedia('(prefers-reduced-motion: reduce)'), quieto = () => 
 let portada = null, edificio = null, lenis = null, vh = innerHeight;
 
 /* --- Medidas ----------------------------------------------------------------- */
-const inicio = $('#inicio'), nombre = $('h1', inicio), ventana = $('[data-ventana]'), capa = $('.ventana-capa'), control = $('[data-showroom]'), pantallas = $('[data-pantallas]');
+const inicio = $('#inicio'), nombre = $('h1', inicio), presenta = $('.presenta', inicio), ventana = $('[data-ventana]'), capa = $('.ventana-capa'), control = $('[data-showroom]'), pantallas = $('[data-pantallas]');
 const secciones = ['perfil', 'experiencia', 'proyectos', 'educacion', 'aptitudes', 'contacto'].map(id => ({ id, el: document.getElementById(id) }));
 const enlaces = $$('.menu a'), retrato = $('.retrato'), leer = $('[data-lectura]'), trabajos = $$('.trabajo'), linea = $('[data-linea]'), mosaico = $('.mosaico'), titulares = $$('.titular');
 celulas(); abanico(); lectura(); planilla();
 const zonas = [inicio, ventana, pantallas].map(el => ({ el, top: 0, alto: 0 })), [zI, zV, zP] = zonas;
-let apila = false;
+let apila = false, anchoObra = 0, pieNombre = 0;
 const medir = () => {
   vh = innerHeight;
   [...zonas, ...secciones].forEach(z => { const r = z.el.getBoundingClientRect(); z.top = r.top + scrollY; z.alto = r.height; });
   apila = getComputedStyle(trabajos[0]).position === 'sticky';
   portada?.medir(); edificio?.medir();
-  portada?.encuadrar({ nombre: nombre.offsetTop + nombre.offsetHeight, em: parseFloat(getComputedStyle(nombre).fontSize), hoja: zI.alto });
+  const em = parseFloat(getComputedStyle(nombre).fontSize); pieNombre = nombre.offsetTop + nombre.offsetHeight; anchoObra = 0;
+  portada?.encuadrar({ nombre: pieNombre + em * .1, em, hoja: Math.min(...[...presenta.firstElementChild.children].map(e => e.getBoundingClientRect().top)) - presenta.getBoundingClientRect().top });
 };
 
 /* --- Scroll -------------------------------------------------------------------- */
 const panel = panelShowroom(control, $('[data-pista]'), () => edificio);
+const suave = t => t * t * (3 - 2 * t), obra = $('[data-obra]'); let lista = 1e9;
 let activa = null, enVentana = false, ve = '';
 const poner = (el, k, v) => { v = v.toFixed(4); if (el['_' + k] !== v) { el['_' + k] = v; el.style.setProperty(k, v); } };
 const mover = (el, t) => { if (el._t !== t) { el._t = t; el.style.transform = t; } };
 const maqueta = $('.maqueta'), cielo = $('.cielo'), ver3d = (el, v) => { if (el._v !== v) { el._v = v; el.style.visibility = v ? '' : 'hidden'; } };
 function leerScroll() {
   const y = scrollY, q = quieto();
-  barra.classList.toggle('sobre-papel', y > zI.top + zI.alto - 64);
+  barra.classList.toggle('sobre-papel', y > zI.top + zI.alto - 64); barra.classList.toggle('de-dia', y > (q ? zI.alto - 64 : vh * .25));
 
   let s = null; for (const z of secciones) if (y + vh * .4 >= z.top) s = z;
   if (s !== activa) { activa = s; enlaces.forEach(a => s && a.hash === '#' + s.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); }
@@ -49,7 +51,11 @@ function leerScroll() {
     const ver = !edificio ? 0 : q ? 1 : clamp((p - .72) / .22); poner(ventana, '--ver', ver); capa.classList.toggle('fuera', ver < .05);
     if (innerWidth / vh < .85) edificio?.franja(64, control.offsetTop - 30);
     edificio?.avance(p);
-  } else if (veInicio) { const p = q ? 0 : clamp(y / zI.alto); portada?.avance(p); mover(nombre, q ? '' : `translateY(${y.toFixed(1)}px)`); }
+  } else if (veInicio) {   // al bajar: se va el texto, la cámara sube y amanece
+    const p = q ? 0 : clamp(y / zI.alto), dia = q ? 0 : suave(clamp((y / vh - .06) / .62)), va = q ? 1 : 1 - suave(clamp((y / vh - .02) / .3));
+    portada?.avance(p, dia); poner(cielo, '--dia', dia); poner(presenta, 'opacity', va); poner(obra, 'opacity', va * clamp((performance.now() - lista) / 700)); poner(nombre, 'opacity', q ? 1 : 1 - suave(clamp((y / vh - .12) / .4)));
+    inicio.classList.toggle('pasado', va < .02);
+  }
   const dentro = veVentana && y > zV.top - vh * .5 && y < zV.top + zV.alto - vh * .5;
   if (dentro !== enVentana) { enVentana = dentro; if (!dentro) { panel.salir(); cuerpo.classList.remove('sobre-unidad'); } }
 
@@ -93,11 +99,15 @@ $$('[data-copiar]').forEach(b => b.addEventListener('click', async () => {
 }));
 
 /* --- Puntero: girar el edificio y elegir unidades ------------------------------------------- */
+// en la portada: el cursor ilumina el nombre, un toque abre un anillo de luces y Chaná I lleva a su proyecto
+const enCiudad = e => ve === 'inicio' && scrollY < vh * .3 && e.target.closest?.('#inicio') && !e.target.closest('a');
+function alumbrar(x, y) { if (ve !== 'inicio' || quieto()) return; poner(nombre, '--lx', x - nombre.offsetLeft); poner(nombre, '--ly', y - nombre.offsetTop); }
+inicio.addEventListener('click', e => { if (!portada || !enCiudad(e)) return; portada.mouse(e.clientX, e.clientY); if (portada.sobreChana()) obra.click(); else if (!quieto()) portada.onda(e.clientX, e.clientY); });
 const libre = t => !!t.closest?.('.ventana-fija') && !t.closest('.control');
 let arrastre = null;
 addEventListener('pointermove', e => {
   const raton = e.pointerType === 'mouse';
-  if (raton) { portada?.mouse(e.clientX, e.clientY); edificio?.mouse(e.clientX, e.clientY); }
+  if (raton) { portada?.mouse(e.clientX, e.clientY); alumbrar(e.clientX, e.clientY); cuerpo.classList.toggle('sobre-chana', !!enCiudad(e) && !!portada?.sobreChana()); edificio?.mouse(e.clientX, e.clientY); }
   if (raton && !quieto()) { poner(pantallas, '--mx', e.clientX / innerWidth - .5); poner(pantallas, '--my', e.clientY / vh - .5); }
   if (arrastre) {
     const dx = e.clientX - arrastre.x; arrastre.x = e.clientX; arrastre.total += Math.abs(dx);
@@ -124,8 +134,8 @@ $('[data-noche]').addEventListener('click', e => {
 /* --- Bucle y arranque --------------------------------------------------------------------------- */
 let antes = 0, ultima = '';
 /* La etiqueta sigue al edificio y el cielo, al horizonte. */
-const obra = $('[data-obra]');
-function ubicarObra() { const [x, y] = portada.punto(); const izq = Math.min(x - 18, innerWidth - obra.offsetWidth - 12); obra.style.translate = `${izq.toFixed(1)}px ${(y + scrollY).toFixed(1)}px`; poner(obra, '--pie', x - izq); mover(cielo, `translateY(calc(${Math.max(0, portada.horizonte()).toFixed(1)}px - 100%))`); }
+function ubicarObra() { const [x, y] = portada.punto(); mover(obra, `translate(${Math.min(x, innerWidth - (anchoObra ||= obra.offsetWidth) - 12).toFixed(1)}px, ${y.toFixed(1)}px)`); obra.classList.toggle('apretada', y - 84 < pieNombre);   // sin lugar entre el nombre y el edificio, la etiqueta no va
+  mover(cielo, `translateY(calc(${Math.max(0, portada.horizonte()).toFixed(1)}px - 100%))`); }
 function bucle(ahora) {
   requestAnimationFrame(bucle);
   const dt = Math.min(.05, (ahora - antes) / 1000 || .016); antes = ahora;
@@ -147,7 +157,7 @@ const chico = innerWidth < 800 || (navigator.hardwareConcurrency || 8) <= 4, deb
     const { crearEscena } = await import('./escena.js');
     const e = await crearEscena($('.maqueta'), { chico });
     if (quieto() || scrollY > vh * .5) e.saltarIntro();
-    portada = e; medir(); leerScroll(); raiz.classList.add('con-escena');
+    portada = e; lista = quieto() ? 0 : performance.now() + 1800; medir(); leerScroll(); raiz.classList.add('con-escena');
   } catch (err) { console.error('La escena 3D no pudo iniciar:', err); raiz.classList.add('sin-escena'); return; }
   const aviso = $('[data-cargando]');
   const cargar = async () => {

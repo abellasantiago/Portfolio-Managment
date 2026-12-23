@@ -1,7 +1,7 @@
 /* ==========================================================================
-   La maqueta de la portada: Chaná I y su barrio, con geometría real.
-   El barrio es blanco, como una maqueta de estudio; el edificio lleva sus
-   materiales. Solo dibuja cuando algo cambia.
+   La portada: Chaná I y su barrio al anochecer, con geometría real.
+   El cursor es una luz: enciende las ventanas por donde pasa y se apagan de a
+   poco. Al bajar amanece (uDia) y la ciudad se funde con el blanco de la página.
    ========================================================================== */
 import * as THREE from 'three';
 
@@ -10,12 +10,14 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = t => t * t * (3 - 2 * t);
 const hash = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 
-const CIELO = 0xe9f3ee;   // el horizonte: mismo valor que --horizonte en style.css
+const NOCHE = new THREE.Color(0x9dbdb4), DIA = new THREE.Color(0xf4faf7);   // horizonte: mismos valores que --noche y --dia en style.css
+const SUELO = new THREE.Color(0x0b2422), CALIDA = new THREE.Color(0xffc27a);
+const LADO = 96, RADIO = 210;   // grilla de luz: celdas por lado y metros que cubre desde el centro
 
 /* La cámara va de A a B según el scroll. pos/look en metros; x/y corren la escena en pantalla
    (en A, la altura de cámara y la y salen de encuadrar(), según dónde quede el nombre);
    sol: de dónde viene la luz; m: cambios en pantallas verticales. */
-const VISTA_A = { pos: [74, 25, 104], look: [0, 7, 0], fov: 25, x: .1, y: 0, sol: [-34, 44, 78], m: { fov: 42, x: 0 } };
+const VISTA_A = { pos: [74, 25, 104], look: [0, 7, 0], fov: 25, x: .12, y: 0, sol: [-34, 44, 78], m: { fov: 42, x: 0 } };
 const VISTA_B = { pos: [100, 74, 96], look: [0, 4, 0], fov: 25, x: .1, y: 0, sol: [-34, 44, 78], m: { fov: 42, x: 0 } };
 
 /* --------------------------------------------------------------------------
@@ -95,8 +97,8 @@ export async function crearEscena(canvas, { chico = false } = {}) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
 
-  const scene = new THREE.Scene(), fondo = new THREE.Color(CIELO);   // sin fondo: detrás de la maqueta se ve el nombre
-  scene.fog = new THREE.Fog(CIELO, 120, 420);
+  const scene = new THREE.Scene(), fondo = NOCHE.clone();   // sin fondo: detrás de la maqueta se ve el nombre
+  scene.fog = new THREE.Fog(NOCHE, 120, 420);
   const camera = new THREE.PerspectiveCamera(30, 1, 2, 1600);
 
   /* --- Luz: un sol y una cúpula de luces suaves con sombra, para que cada volumen apoye --- */
@@ -113,14 +115,67 @@ export async function crearEscena(canvas, { chico = false } = {}) {
   const pisoM = new THREE.MeshLambertMaterial();
   const piso = new THREE.Mesh(new THREE.CircleGeometry(1500, 48).rotateX(-Math.PI / 2), pisoM);
   piso.position.y = -.05; piso.receiveShadow = true; scene.add(piso);
+  const pisoColor = new THREE.Color();
   const emparejarPiso = () => {
     const E = [0, 0, 0], suma = (c, k) => { E[0] += c.r * k; E[1] += c.g * k; E[2] += c.b * k; };
     suma(hemi.color, hemi.intensity); [sol, ...cupula].forEach(l => suma(l.color, l.intensity * l.position.clone().normalize().y));
-    pisoM.color.setRGB(...['r', 'g', 'b'].map((c, i) => fondo[c] * Math.PI / E[i]));
+    pisoColor.copy(SUELO).lerp(fondo, dia);
+    pisoM.color.setRGB(...['r', 'g', 'b'].map((c, i) => pisoColor[c] * Math.PI / E[i]));
   };
+  /* De la noche (0) al día (1): cambian los colores de las luces, no su lugar, y así las sombras no se recalculan */
+  let dia = 0; const _dia = DIA.clone().convertLinearToSRGB(), C = h => new THREE.Color(h);
+  const tonos = [[sol, C(0x8fc4c4), .7, C(0xfff3e2), 1.75], [hemi, C(0x3f7f80), .5, C(0xffffff), 1.15], ...cupula.map(l => [l, C(0x5a9a9c), .55 / N, C(0xeaf1f6), 1.5 / N])];
+  const tierra = [C(0x1b3f39), C(0xdfe8e4)];
+  function amanecer(v) {
+    dia = v; U.uDia.value = v;
+    tonos.forEach(([l, a, i, b, j]) => { l.color.copy(a).lerp(b, v); l.intensity = lerp(i, j, v); });
+    hemi.groundColor.copy(tierra[0]).lerp(tierra[1], v); fondo.copy(NOCHE).convertLinearToSRGB().lerp(_dia, v).convertSRGBToLinear(); scene.fog.color.copy(fondo); emparejarPiso();
+  }
+
+  /* --- La luz del cursor: una grilla en planta que se calienta al pasar y se enfría sola ------- */
+  const calor = new Float32Array(LADO * LADO), pix = new Uint8Array(LADO * LADO), mapa = new THREE.DataTexture(pix, LADO, LADO, THREE.RedFormat);
+  mapa.magFilter = mapa.minFilter = THREE.LinearFilter; mapa.unpackAlignment = 1; mapa.needsUpdate = true;
+  const ondas = [], luzPos = new THREE.Vector3(0, 9, 0);
+  const U = { uGrow: { value: 0 }, uOjo: { value: new THREE.Vector4(74, 25, 104, .04) },   // uOjo: cámara y tangente del alto permitido
+    uDia: { value: 0 }, uMapa: { value: mapa }, uLuz: { value: luzPos }, uFuerza: { value: 0 }, uChana: { value: 0 }, uCalida: { value: CALIDA }, uCaja: { value: new THREE.Vector4() } };
+  function calentar(dt, tibio) {
+    const baja = Math.exp(-dt / 1.9), paso = 2 * RADIO / LADO, R = 40;
+    for (let i = ondas.length; i--;) { const o = ondas[i]; o.r += dt * o.v; if (o.r > o.max) ondas.splice(i, 1); }
+    for (let j = 0, k = 0; j < LADO; j++) for (let i = 0; i < LADO; i++, k++) {
+      const x = (i + .5) * paso - RADIO, z = (j + .5) * paso - RADIO, dx = x - luzPos.x, dz = z - luzPos.z;
+      let c = calor[k] * baja; const d = dx * dx + dz * dz;
+      if (tibio && d < R * R) c = Math.max(c, (1 - Math.sqrt(d) / R) * 1.35 * tibio);
+      for (const o of ondas) { const e = 1 - Math.abs(Math.hypot(x - o.x, z - o.z) - o.r) / 16; if (e > 0) c = Math.max(c, e * o.k); }
+      calor[k] = c; pix[k] = Math.min(255, c * 255);
+    }
+    mapa.needsUpdate = true;
+  }
+  /** Suma la luz del cursor a un material. extra: GLSL que puede sumar a «brillo». */
+  let serie = 0;
+  function iluminar(m, extra = '') {
+    const previo = m.onBeforeCompile, clave = 'luz' + serie++;
+    m.onBeforeCompile = (s, r) => {
+      previo.call(m, s, r); Object.assign(s.uniforms, U);
+      s.vertexShader = 'varying vec3 vLw, vLn;\n' + s.vertexShader.replace('#include <fog_vertex>', `#include <fog_vertex>
+        vec4 lw = vec4(transformed, 1.); vec3 ln = objectNormal;
+        #ifdef USE_INSTANCING
+          lw = instanceMatrix * lw; ln = mat3(instanceMatrix) * ln;
+        #endif
+        vLw = (modelMatrix * lw).xyz; vLn = ln;`);
+      s.fragmentShader = `varying vec3 vLw, vLn; uniform vec3 uLuz, uCalida; uniform vec4 uCaja; uniform sampler2D uMapa; uniform float uDia, uFuerza, uChana;
+        float calorEn(vec2 q) { return texture2D(uMapa, q / ${(2 * RADIO).toFixed(1)} + .5).r; }\n` + s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        { vec3 L = uLuz - vLw; float d2 = dot(L, L), noche = 1. - uDia;
+          vec3 brillo = diffuseColor.rgb * uCalida * max(dot(normalize(vLn), L / sqrt(d2 + .01)) * .8 + .2, 0.) * uFuerza * 1.5 / (1. + d2 / 260.);
+          ${extra}
+          totalEmissiveRadiance += brillo * noche; }`);
+    };
+    m.customProgramCacheKey = () => clave;
+    return m;
+  }
+  iluminar(pisoM, `vec2 q = max(max(uCaja.xy - vLw.xz, vLw.xz - uCaja.zw), 0.);
+          brillo += uCalida * vec3(1., .8, .6) * (.42 * uChana * exp(-length(q) / 6.) + .1 * calorEn(vLw.xz));`);
 
   /* --- Barrio ------------------------------------------------------------------------------- */
-  const U = { uGrow: { value: 0 }, uOjo: { value: new THREE.Vector4(74, 25, 104, .04) } };   // uOjo: cámara y tangente del alto permitido
   const barrio = new THREE.Group(); scene.add(barrio);
   {
     const g = new Prismas(), info = [];
@@ -146,19 +201,28 @@ export async function crearEscena(canvas, { chico = false } = {}) {
     const m = new THREE.MeshLambertMaterial({ color: 0xffffff });
     m.onBeforeCompile = s => {
       crecer(s);
-      s.vertexShader = 'varying vec2 vU; varying float vS;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n vU = uv; vS = aB.z;');
-      s.fragmentShader = 'varying vec2 vU; varying float vS;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      s.vertexShader = 'varying vec2 vU; flat varying float vS; flat varying vec2 vC;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n vU = uv; vS = aB.z; vC = aB.xy;');
+      s.fragmentShader = `varying vec2 vU; flat varying float vS; flat varying vec2 vC;
+        float azar(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }\n` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
         diffuseColor.rgb *= .955 + .045 * vS;
         if (vU.y > -.5) { float q = vU.y / 3.05, a = fwidth(q); float l = 1. - smoothstep(.02, .02 + a * 1.5, abs(fract(q + .5) - .5));
           diffuseColor.rgb *= (1. - .1 * l * (1. - smoothstep(.12, .4, a))) * mix(.86, 1., smoothstep(0., 6., vU.y)); }`);
     };
+    // ventanas: cada una tiene su umbral; se enciende cuando la luz que pasa lo supera
+    iluminar(m, `if (vU.y > .4) {
+            vec2 g = vec2(vU.x / 2.1, vU.y / 3.05), c = floor(g), f = fract(g), a = fwidth(g); float cerca = 1. - smoothstep(.3, .75, max(a.x, a.y));
+            float h = azar(c + vS * 91.7), t = calorEn(vC * .5 + vLw.xz * .5), fijo = step(h, .09), on = max(fijo * .8, smoothstep(h, h + .12, t));
+            float an = mix(.3, .14, step(.6, fract(h * 53.)));   // hay ventanas angostas y anchas
+            vec2 lo = vec2(an, .3), b = smoothstep(lo - a, lo + a, f) * (1. - smoothstep(1. - lo * vec2(1., .7) - a, 1. - lo * vec2(1., .7) + a, f)); float hoja = b.x * b.y;
+            vec3 tono = mix(vec3(1., .4, .1), vec3(1., .68, .34), fract(h * 17.3));
+            brillo = mix(brillo * (1. - hoja * .45), tono * (.55 + .6 * fract(h * 7.1)), on * mix(.3, hoja * (.7 + .5 * f.y) * (1. - .55 * smoothstep(-a.x, a.x, .035 - abs(f.x - .5)) * step(an, .2)), cerca) * mix(1., .35, smoothstep(14., 40., dot(vC, vec2(.6, .8))))); }`);
     const ciudad = new THREE.Mesh(geo, m); ciudad.castShadow = ciudad.receiveShadow = true; ciudad.frustumCulled = false;
     ciudad.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); ciudad.customDepthMaterial.onBeforeCompile = crecer;
     barrio.add(ciudad);
   }
   const nA = B.trees.length / 2, arboles = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshLambertMaterial({ color: 0xdde4dd }), nA), uArbol = { value: 1 };
   const achicar = s => { s.uniforms.uArbol = uArbol; s.vertexShader = 'uniform float uArbol;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed *= uArbol;'); };
-  arboles.material.onBeforeCompile = achicar; arboles.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); arboles.customDepthMaterial.onBeforeCompile = achicar;
+  arboles.material.onBeforeCompile = achicar; iluminar(arboles.material); arboles.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); arboles.customDepthMaterial.onBeforeCompile = achicar;
   arboles.castShadow = arboles.receiveShadow = true; arboles.frustumCulled = false;
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   for (let i = 0; i < nA; i++) {
@@ -193,6 +257,11 @@ export async function crearEscena(canvas, { chico = false } = {}) {
       diffuseColor.rgb = mix(mix(vec3(.07, .11, .13), vec3(.24, .33, .37), vQ.y * .8 + vV.z * .2), vec3(.03), marco);`);
   };
 
+  iluminar(mat.vidrio, `float s = vV.z * 1.06 - .04, on = max(smoothstep(s, s + .08, uChana), smoothstep(s, s + .15, calorEn(vLw.xz)) * .8);
+          vec3 tono = mix(vec3(1., .5, .17), vec3(1., .72, .38), fract(vV.z * 13.7));
+          brillo += tono * on * (1. - marco) * (.7 + .7 * vQ.y) * (.9 + .3 * fract(vV.z * 31.));`);
+  iluminar(mat.ladrillo, 'brillo += diffuseColor.rgb * uCalida * .55 * uChana;'); iluminar(mat.losa, 'brillo += diffuseColor.rgb * uCalida * mix(.16, .5, step(abs(vLn.y), .5)) * uChana;'); iluminar(mat.baranda); iluminar(mat.muro, 'brillo += diffuseColor.rgb * uCalida * .55 * uChana;');
+
   const CHARCOAL = new THREE.Color(0x55575a).toArray(), BLANCO = new THREE.Color(0xf6f6f3).toArray(), CORTE = new THREE.Color(0x33383a).toArray();
   const unidades = E.units.map(u => ({ f: u.f, corePares: u.core.map(p => pares(p[0])) }));
   const pisos = E.floors.map((f, fi) => {
@@ -223,6 +292,7 @@ export async function crearEscena(canvas, { chico = false } = {}) {
         s.vertexShader = 'varying vec2 vL;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vL = uv;');
         s.fragmentShader = 'varying vec2 vL; uniform sampler2D uLad;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n if (vL.x > -.5 && vColor.r < .4) diffuseColor.rgb = texture2D(uLad, vL).rgb;');
       };
+      iluminar(muros.material, 'brillo += diffuseColor.rgb * uCalida * .6 * uChana;');
     }
     // vidrios
     const vid = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat.vidrio, f.wins.length), aV = new Float32Array(f.wins.length * 3);
@@ -245,8 +315,34 @@ export async function crearEscena(canvas, { chico = false } = {}) {
   mk(E.roof.main, zT, zT + .42, mat.losa);
   mk(E.roof.sum, zT, zT + 2.9, mat.losa); mk(E.roof.tanks, zT + .4, zT + 2.4, mat.losa); mk(E.roof.canopy, zT, zT + .3, mat.losa);
 
+  /* --- Faroles y autos: puntos de luz sobre las calles reales ---------------------------------------- */
+  const caja = new THREE.Box3().setFromObject(edificio); U.uCaja.value.set(caja.min.x, caja.min.z, caja.max.x, caja.max.z);
+  // resplandor: el aire tibio alrededor del edificio
+  const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: lienzo(128, 128, (c, w) => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, '#ffb066'); g.addColorStop(.35, '#7a4a22'); g.addColorStop(1, '#000'); c.fillStyle = g; c.fillRect(0, 0, w, w); }), blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, transparent: true, depthWrite: false, fog: false }));
+  aura.position.set(-13, 9, -18); aura.scale.set(120, 56, 1); aura.renderOrder = 5; scene.add(aura);
+  const nF = B.lamps.length / 2, viajes = B.lines.flatMap((l, i) => { const L = Math.hypot(l[2] - l[0], l[3] - l[1]); return L < 30 ? [] : Array.from({ length: Math.ceil(L / 70) }, (_, k) => ({ a: i % 2 ? l : [l[2], l[3], l[0], l[1]], L, u: hash(i * 9 + k * 31), v: (7 + hash(i + k * 5) * 5) / L })); });
+  const nP = nF + viajes.length * 2, pPos = new Float32Array(nP * 3), pCol = new Float32Array(nP * 4), pg = new THREE.BufferGeometry();
+  for (let i = 0; i < nF; i++) { pPos.set([B.lamps[i * 2], 5.2, B.lamps[i * 2 + 1]], i * 3); pCol.set([1, .74, .42, 5.5], i * 4); }
+  viajes.forEach((_, i) => { pCol.set([1, .93, .8, 3], (nF + i * 2) * 4); pCol.set([1, .2, .12, 2.2], (nF + i * 2 + 1) * 4); });
+  pg.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pg.setAttribute('aC', new THREE.BufferAttribute(pCol, 4));
+  const luces = new THREE.Points(pg, new THREE.ShaderMaterial({
+    transparent: true, premultipliedAlpha: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...U, uPx: { value: 1 } },
+    vertexShader: 'attribute vec4 aC; uniform float uPx, uGrow; varying vec4 vC; void main() { vec4 p = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * p; gl_PointSize = min(aC.w * uPx / -p.z, 90.); vC = vec4(aC.rgb, clamp(uGrow * 2. - 1., 0., 1.) * (1. - smoothstep(170., 320., -p.z))); }',
+    fragmentShader: 'uniform float uDia; varying vec4 vC; void main() { float d = length(gl_PointCoord - .5) * 2.; float b = pow(max(1. - d, 0.), 2.6) * .75 + smoothstep(.2, .08, d); gl_FragColor = vec4(vC.rgb * b * vC.a * (1. - uDia), 0.); }'
+  })); luces.frustumCulled = false; scene.add(luces);
+  function circular(dt) {
+    viajes.forEach((c, i) => {
+      c.u = (c.u + dt * c.v) % 1; const [x0, z0, x1, z1] = c.a, k = (nF + i * 2) * 3, w = 3.6 / c.L;
+      pPos[k] = lerp(x0, x1, c.u); pPos[k + 1] = .9; pPos[k + 2] = lerp(z0, z1, c.u);
+      pPos[k + 3] = lerp(x0, x1, c.u - w); pPos[k + 4] = .9; pPos[k + 5] = lerp(z0, z1, c.u - w);
+      const borde = Math.min(1, c.u * 12, (1 - c.u) * 12); pCol[(nF + i * 2) * 4 + 3] = 3 * borde; pCol[(nF + i * 2) * 4 + 7] = 2.2 * borde;
+    });
+    pg.attributes.position.needsUpdate = pg.attributes.aC.needsUpdate = true;
+  }
+
   /* --- Estado vivo -------------------------------------------------------------------------------- */
-  const mouse = { x: 0, y: 0, sx: 0, sy: 0 }, intro = { t: 0, on: true };
+  const mouse = { x: 0, y: 0, sx: 0, sy: 0, quieto: 99 }, intro = { t: 0, on: true, onda: false }, rayo = new THREE.Raycaster(), destino = new THREE.Vector3(), _p = new THREE.Vector3();
+  let reloj = 0, sobre = false, chana = 0;
   let p = 0, W = 1, H = 1, retrato = false, sucia = true, firmaSol = '', firma = '', lento = 0;
   let ojoY = VISTA_A.pos[1], corre = 0;
   const get = (e, f) => retrato && e.m[f] !== undefined ? e.m[f] : e[f];
@@ -263,6 +359,22 @@ export async function crearEscena(canvas, { chico = false } = {}) {
     ojoY = v.look[1] + d * Math.tan(ang); corre = centro / H - .5;
     U.uOjo.value.set(v.pos[0], ojoY, v.pos[2], Math.tan(.38 * em / porGrado * Math.PI / 180)); firmaSol = ''; sucia = true;
   }
+  /** Dónde toca el barrio el rayo del cursor; por encima del horizonte, lo más lejos que se ve. */
+  function apuntar(x, y) {
+    rayo.setFromCamera(new THREE.Vector2(x, -y), camera); const { origin: o, direction: d } = rayo.ray;
+    const t = d.y < -.01 ? Math.min((7 - o.y) / d.y, 290) : 290; return _p.copy(d).multiplyScalar(t).add(o);
+  }
+  function luzViva(dt, q) {
+    reloj += dt; mouse.quieto += dt;
+    const sola = mouse.quieto > 4;   // sin cursor, la luz recorre el barrio sola
+    if (sola) destino.set(Math.sin(reloj * .31) * 75 - 12, 9, Math.sin(reloj * .47 + 1) * 48 - 8); else { destino.copy(apuntar(mouse.x, mouse.y)); destino.y = 9; }
+    const k = 1 - Math.exp(-dt * (sola ? 1.2 : 9)); luzPos.lerp(destino, k);
+    const lista = clamp((intro.t - 1.6) / .8); U.uFuerza.value += ((q ? 0 : lista * (sola ? .75 : 1)) - U.uFuerza.value) * Math.min(1, dt * 4);
+    if (!intro.onda && intro.t > 1.1) { intro.onda = true; ondas.push({ x: 0, z: 0, r: 0, v: 105, max: 230, k: 1 }); }
+    chana += ((q ? .62 : lista * (sobre ? 1.05 : .6)) - chana) * Math.min(1, dt * 3.5); U.uChana.value = q ? .62 : chana;
+    if (q) calor.fill(.42);
+    calentar(q ? 0 : dt, q ? 0 : U.uFuerza.value); circular(q ? 0 : dt);
+  }
   function aplicar() {
     const a = VISTA_A, b = VISTA_B, t = ease(clamp(p)), it = intro.on ? 1 - Math.pow(1 - clamp(intro.t / 2.4), 3) : 1;
     const m3 = f => get(a, f).map((v, i) => lerp(v, get(b, f)[i], t)), m1 = f => lerp(get(a, f), get(b, f), t);
@@ -270,12 +382,13 @@ export async function crearEscena(canvas, { chico = false } = {}) {
     sol.position.set(...dir).normalize().multiplyScalar(200);
     U.uGrow.value = it; const ka = clamp(it * 1.6 - .5); uArbol.value = Math.max(ka, .001); arboles.visible = ka > .01;
     const sph = new THREE.Spherical().setFromVector3(pos.sub(look));
-    sph.theta += mouse.sx * .035 + (1 - it) * .15; sph.phi -= mouse.sy * .02; sph.radius *= 1 + (1 - it) * .14;
+    sph.theta += mouse.sx * .06 + (1 - it) * .15; sph.phi -= mouse.sy * .022; sph.radius *= 1 + (1 - it) * .14;
     camera.position.setFromSpherical(sph).add(look); camera.lookAt(look);
     scene.fog.near = sph.radius * .95; scene.fog.far = sph.radius + 175;
     camera.fov = m1('fov'); camera.setViewOffset(W, H, -m1('x') * W, -y * H, W, H); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    luces.material.uniforms.uPx.value = H * dpr / (2 * Math.tan(camera.fov * Math.PI / 360)); luces.visible = aura.visible = dia < .98; aura.material.color.setScalar(.26 * U.uChana.value * (1 - dia));
     // las sombras se recalculan solo si se movió el sol o la geometría
-    const fs = [dir.map(v => v.toFixed(1)), it.toFixed(3)].join(); if (fs !== firmaSol) { firmaSol = fs; emparejarPiso(); renderer.shadowMap.needsUpdate = true; }
+    const fs = [dir.map(v => v.toFixed(1)), it.toFixed(3)].join(); if (fs !== firmaSol) { firmaSol = fs; amanecer(dia); renderer.shadowMap.needsUpdate = true; }
     const f = [...camera.position.toArray(), camera.fov, y, W, H].map(v => v.toFixed(3)).join(), cambio = f !== firma || renderer.shadowMap.needsUpdate; firma = f; return cambio;
   }
 
@@ -283,13 +396,16 @@ export async function crearEscena(canvas, { chico = false } = {}) {
   medir();
   return {
     medir, encuadrar, renderer,
-    avance(v) { p = v; },
+    /** p: recorrido de la cámara; d: de la noche (0) al día (1). */
+    avance(v, d) { p = v; if (d !== dia) { amanecer(d); sucia = true; } },
     /** Avanza y dibuja si algo cambió, o si se lo piden por venir de la otra escena. */
     cuadro(dt, quieto, forzar) {
       if (intro.on) { intro.t += dt; if (intro.t > 2.5) intro.on = false; }
       const k = 1 - Math.exp(-dt * 4); mouse.sx += ((quieto ? 0 : mouse.x) - mouse.sx) * k; mouse.sy += ((quieto ? 0 : mouse.y) - mouse.sy) * k;
       if (forzar) renderer.shadowMap.needsUpdate = true;
-      if (!aplicar() && !sucia && !forzar) return false;
+      const cambio = aplicar(), viva = !quieto && dia < .98;
+      if (viva || (quieto && !chana)) { luzViva(dt, quieto); if (quieto) { chana = .62; sucia = true; } }
+      if (!viva && !cambio && !sucia && !forzar) return false;
       sucia = false; renderer.toneMapping = THREE.NoToneMapping; renderer.render(scene, camera); return true;
     },
     /** Si el equipo no llega, baja la resolución antes que la fluidez. */
@@ -302,8 +418,12 @@ export async function crearEscena(canvas, { chico = false } = {}) {
     punto() { const v = new THREE.Vector3(17, 13.5, 13).project(camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; },
     /** Altura del horizonte en pantalla: ahí termina el degradado del cielo. */
     horizonte() { const v = camera.getWorldDirection(new THREE.Vector3()); v.y = 0; v.normalize().multiplyScalar(1400).add(camera.position); v.y = 0; return (1 - v.project(camera).y) / 2 * H; },
-    saltarIntro() { intro.on = false; },
-    mouse(x, y) { mouse.x = x / W * 2 - 1; mouse.y = y / H * 2 - 1; },
+    saltarIntro() { intro.on = false; intro.t = 9; },
+    mouse(x, y) { mouse.x = x / W * 2 - 1; mouse.y = y / H * 2 - 1; mouse.quieto = 0; },
+    /** ¿El cursor está sobre Chaná I? Entonces se enciende entero. */
+    sobreChana(v = true) { if (v) rayo.setFromCamera(new THREE.Vector2(mouse.x, -mouse.y), camera); return sobre = v && dia < .5 && rayo.ray.intersectsBox(caja); },
+    /** Un toque en la ciudad: las luces se prenden en un anillo que se abre. */
+    onda(x, y) { const q = apuntar(x / W * 2 - 1, y / H * 2 - 1); if (ondas.length < 4) ondas.push({ x: q.x, z: q.z, r: 0, v: 85, max: 170, k: 1.1 }); },
     info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, dpr })
   };
 }
