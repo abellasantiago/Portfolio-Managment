@@ -124,6 +124,9 @@ export async function crearEdificio(renderer, { chico = false, avance = () => {}
     mouse.sx += ((quieto ? 0 : mouse.x) - mouse.sx) * k(4); mouse.sy += ((quieto ? 0 : mouse.y) - mouse.sy) * k(4);
     const look = v3('look', t), sph = new THREE.Spherical().setFromVector3(v3('pos', t).sub(look));
     let fov = lerp(VISTA.a.fov, VISTA.b.fov, t), x = lerp(VISTA.a.x, VISTA.b.x, t), y = lerp(VISTA.a.y, VISTA.b.y, t) - pisoSel.k * .055;
+    // ventanas más cuadradas: se abre el plano y sube el edificio, para que entre entero junto al panel
+    const cuad = retrato ? 1 : Math.max(1, 1.62 / (W / H));
+    if (cuad > 1) { fov = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * cuad)); y -= Math.min(.16, (cuad - 1) * .45); }
     if (retrato) {
       x = VISTA.m.x; fov = VISTA.m.fov;
       if (borde) { const libre = Math.max(110, borde[1] - borde[0]); y = (borde[0] + borde[1]) / 2 / H - .5; fov = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * Math.max(1, .5 * H / libre, .8 * H / W))); }

@@ -4,6 +4,10 @@
    En la portada, el nombre queda entre el cielo y la maqueta (z-index: -1).
    Los titulares se ensanchan al entrar (--w), usando el ancho variable de Mona Sans.
    ========================================================================== */
+/* Respaldo con las proporciones de Mona Sans, para que nada salte mientras se descarga */
+@font-face { font-family: 'Respaldo'; src: local('Arial'), local('Helvetica Neue'), local('Liberation Sans'); font-weight: 400 550; size-adjust: 104.2%; }
+@font-face { font-family: 'Respaldo'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Helvetica Neue Bold'), local('Liberation Sans Bold'); font-weight: 551 700; size-adjust: 108%; }
+
 :root {
   --papel: #fff;
   --maqueta: #dfe4e5;      /* fondo del edificio: mismo valor que DIA en js/edificio.js */
@@ -25,7 +29,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background: var(--horizonte); }
 .cielo { position: fixed; inset: 0 0 auto; z-index: -2; height: 100vh; height: 100lvh; background: linear-gradient(var(--cielo) 68%, var(--horizonte)); transform: translateY(calc(250px - 100%)); will-change: transform; }
-body { margin: 0; color: var(--tinta); font: 400 1.0625rem/1.6 'Mona Sans', system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+body { margin: 0; color: var(--tinta); font: 400 1.0625rem/1.6 'Mona Sans', 'Respaldo', system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 h1, h2, h3 { font-weight: 600; line-height: 1.2; text-wrap: balance; }
@@ -349,6 +353,26 @@ main > .inicio { z-index: auto; height: calc(100vh - 15.5rem); height: calc(100s
 @media (max-width: 400px) { .barra .ancho { gap: .75rem; } .barra .marca, .barra .boton, .abrir-menu { font-size: .875rem; } .barra .boton { padding-inline: .7rem; } .pista { font-size: .8125rem; } }
 @media (max-height: 780px) and (min-aspect-ratio: 85/100) { main > .inicio { height: calc(100svh - 9.75rem); min-height: 20rem; } }
 @media (max-height: 640px) and (min-width: 721px) { .ficha { min-height: 6.6rem; padding-top: .7rem; } .control { padding: 1rem; } .ventana-capa { padding-bottom: 1rem; } }
+
+/* La portada deja ver siempre los botones; en celular acostado, el panel de Chaná I se compacta */
+@media (min-width: 1001px) and (max-width: 1200px) {
+  main > .inicio { height: calc(100svh - 11.5rem); }
+  .presenta, .claves { column-gap: 2rem; }
+  .cargo { font-size: 1.6rem; }
+  .resumen { font-size: 1rem; line-height: 1.5; }
+}
+@media (min-width: 721px) and (max-width: 1000px) and (min-aspect-ratio: 85/100) { main > .inicio { height: calc(100svh - 14.75rem); } }
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  main > .inicio { height: calc(100svh - 5rem); min-height: 16rem; }
+  .obra, .pista { display: none; }
+  .ventana-capa { padding-block: calc(var(--barra) + .5rem) .5rem; }
+  .control { width: 19rem; padding: .7rem .9rem; border-radius: 18px; font-size: .875rem; }
+  .control-cabeza { margin-bottom: .35rem; }
+  .segmentos[data-pisos] button { min-height: 2.1rem; }
+  .unidades { margin-top: .45rem; }
+  .unidades button { min-height: 1.9rem; font-size: .8125rem; }
+  .ficha { min-height: 0; padding-top: .5rem; }
+}
 
 /* --- Sin WebGL, sin JavaScript, menos movimiento, impresión ---------------------------------------- */
 .sin-escena .inicio, html:not(.js) .inicio { background: url('assets/img/maqueta.jpg') 60% 100% / cover; }

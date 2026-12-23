@@ -37,6 +37,7 @@ npm run check   # revisa la sintaxis
 | Enlaces al showroom y al sitio | botones «Abrir el showroom completo» y «Navegar el sitio» en `index.html` |
 | Panel de unidades | `js/showroom.js` |
 | Capturas del sitio del estudio | `assets/img/proyectos/sitio-escritorio.webp` y `sitio-telefono.webp` |
+| Dirección pública (vista previa al compartir) | `canonical`, `og:url` y `og:image` en `index.html` |
 | CV | `assets/CV_Santiago_Abella.pdf`, con el mismo nombre |
 
 ## Detalles
