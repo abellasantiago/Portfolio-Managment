@@ -71,13 +71,12 @@ export function crearPost(renderer, { sol = null, chico = false, claros = [0], .
   const pasar = (m, destino) => { quad.material = m; renderer.setRenderTarget(destino); quad.render(renderer); };
   const doble = (m, a, b, kx = 1) => { const { width: w, height: h } = a; m.uniforms.t.value = a.texture; m.uniforms.eje.value.set(kx / w, 0); pasar(m, b); m.uniforms.t.value = b.texture; m.uniforms.eje.value.set(0, kx / h); pasar(m, a); };
   return {
-    u: fin.uniforms, medio: medio.uniforms, get escala() { return escala; },
+    u: fin.uniforms, medio: medio.uniforms,
     medir(w, h, dpr) { W = w; H = h; tope = dpr; aplicar(); },
     /* Si en marcha no llega a 60 cuadros, baja la resolución de a poco; el cambio espera a que la cámara frene */
     ritmo(ms, fija) { if (fija) { espera = 8; if (pendiente) { escala = pendiente; pendiente = 0; aplicar(); } return; } if (ms > 90 || ms < 4 || espera-- > 0) return; suma += ms; if (++n < 45) return; const media = suma / n; suma = n = 0; if (media > 18.6 && escala > .6) pendiente = Math.max(.6, escala * .87); },
     /* Antes de abrir las puertas: elige las resoluciones que este equipo sostiene, andando y quieta */
     calibrar(ms, quieta) { const k = Math.min(1, Math.sqrt(13.5 / ms)), q = Math.min(1, Math.sqrt(30 / quieta)); if (k < .97 || q < .97) { escala = Math.max(.6, k); escalaQ = Math.max(.5, q); aplicar(); } },
-    get tamanos() { return { pantalla: [renderer.domElement.width, renderer.domElement.height], marcha: [base.width, base.height], quieta: [plena.width, plena.height] }; },
     render(scene, camera, fija = false, gradual = false) {
       /* Al frenar, la imagen a resolución completa entra de a poco; al salir, se va de a poco: el cambio no se nota */
       mez = plena === base ? 0 : gradual ? clamp01(mez + (fija ? .125 : -.2)) : fija ? 1 : 0; fin.uniforms.mezcla.value = mez * mez * (3 - 2 * mez);

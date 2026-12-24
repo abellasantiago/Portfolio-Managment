@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { cargarModelo } from './modelo.js';
 export const ORDEN = ['PB', 'N1', 'N2', 'N3', 'AZ'];
-export async function crearChana({ avance, sombras = true } = {}) {
+export async function crearChana({ avance } = {}) {
   const modelo = await cargarModelo(avance), grupo = new THREE.Group(), pisos = {}, uNoche = { value: 0 }, vidrios = [], cortinas = [], mats = new Set();
   modelo.traverse(o => { if (o.isMesh) mats.add(o.material); });
   mats.forEach(m => {
@@ -12,26 +12,23 @@ export async function crearChana({ avance, sombras = true } = {}) {
     else if (m.name === 'cortina') { Object.assign(m, { color: new THREE.Color(0xf3efe8), transparent: true, opacity: .6, side: THREE.DoubleSide, depthWrite: false, emissive: new THREE.Color(0xffb56a), emissiveIntensity: 0 }); cortinas.push(m); }
     else if (m.name === 'planta') m.side = THREE.DoubleSide;
   });
-  const conLuz = new Set();
-  /* Cada nivel tiene su propio brillo, para poder encender uno solo */
-  const brillo = Object.fromEntries(ORDEN.map(k => [k, { value: 1 }]));
+  const conLuz = new Map();   // copia de cada material con la luz interior
   ORDEN.forEach(id => {
     const g = new THREE.Group(); grupo.add(g); pisos[id] = g; const copia = modelo.getObjectByName(id === 'N2' ? 'N1' : id).clone(); if (id === 'N2') copia.position.y += 2.6; g.add(copia);
-    const propios = new Map();
     copia.traverse(o => {
       if (!o.isMesh) return; const n = o.material.name, opaco = !['vidrio', 'baranda', 'cortina'].includes(n);
-      o.castShadow = o.receiveShadow = opaco && sombras; if (!opaco) o.renderOrder = n === 'cortina' ? 1 : 2; else o.material.shadowSide = THREE.DoubleSide;
+      o.castShadow = o.receiveShadow = opaco; if (!opaco) o.renderOrder = n === 'cortina' ? 1 : 2; else o.material.shadowSide = THREE.DoubleSide;
       if (o.geometry.attributes._int && opaco && n !== 'planta') {
-        if (!propios.has(o.material)) {
-          const m = o.material.clone(); m.onBeforeCompile = s => { s.uniforms.uNoche = uNoche; s.uniforms.uBrillo = brillo[id];
+        if (!conLuz.has(o.material)) {
+          const m = o.material.clone(); m.onBeforeCompile = s => { s.uniforms.uNoche = uNoche;
             s.vertexShader = 'attribute float _int; varying float vInt;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vInt = _int;');
-            s.fragmentShader = 'varying float vInt; uniform float uNoche, uBrillo;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .66, .36) * vInt * uNoche * uBrillo;'); };
-          m.customProgramCacheKey = () => 'interior-chana'; propios.set(o.material, m);
+            s.fragmentShader = 'varying float vInt; uniform float uNoche;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .66, .36) * vInt * uNoche;'); };
+          m.customProgramCacheKey = () => 'interior-chana'; conLuz.set(o.material, m);
         }
-        o.material = propios.get(o.material);
+        o.material = conLuz.get(o.material);
       }
     });
   });
-  return { grupo, pisos, brillo, noche(v, fuerza = 3.4) { uNoche.value = v * fuerza; vidrios.forEach(m => { m.opacity = lerp(.5, .2, v); }); cortinas.forEach(m => { m.emissiveIntensity = v * .75; }); } };
+  return { grupo, pisos, noche(v, fuerza = 3.4) { uNoche.value = v * fuerza; vidrios.forEach(m => { m.opacity = lerp(.5, .2, v); }); cortinas.forEach(m => { m.emissiveIntensity = v * .75; }); } };
 }
 const lerp = (a, b, t) => a + (b - a) * t;

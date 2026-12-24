@@ -1,7 +1,7 @@
 /* ==========================================================================
    Chaná I, el edificio real: el mismo modelo del showroom, simplificado y
    comprimido (assets/maqueta/chana.bin, ver modelo.js). Se prepara recién al
-   acercarse a Proyectos. Vive en la tarjeta y, al abrirla, en la ficha grande.
+   acercarse a Proyectos y se muestra en la ficha grande.
    ========================================================================== */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -93,7 +93,7 @@ export async function crearEdificio(canvas, { chico = false, avance = () => {} }
   const pisos = {}, conLuz = new Set();
   ORDEN.forEach(id => {
     const g = new THREE.Group(); scene.add(g); pisos[id] = g;
-    const nodo = modelo.getObjectByName(id === 'N2' ? 'N1' : id), copia = id === 'N2' ? nodo.clone() : nodo.clone(); g.add(copia);
+    const nodo = modelo.getObjectByName(id === 'N2' ? 'N1' : id), copia = nodo.clone(); g.add(copia);
     if (id === 'N2') copia.position.y += 2.6;     // el piso 2 repite al 1
     copia.traverse(o => {
       if (!o.isMesh) return; const n = o.material.name, opaco = !['vidrio', 'baranda', 'cortina'].includes(n);
@@ -112,7 +112,7 @@ export async function crearEdificio(canvas, { chico = false, avance = () => {} }
 
   /* --- Estado -------------------------------------------------------------------------------- */
   const mouse = { x: 0, y: 0, sx: 0, sy: 0, ndc: new THREE.Vector2(9, 9) }, giro = { v: 0, to: 0 }, pisoSel = { id: null, k: 0 }, sube = Object.fromEntries(ORDEN.map(k => [k, 0]));
-  let W = 1, H = 1, retrato = false, tarjeta = true, p = 0, noche = 1, nocheTo = 1, sel = null, hov = null, borde = null, sucia = true, firma = '';
+  let W = 1, H = 1, retrato = false, p = 0, noche = 1, nocheTo = 1, sel = null, hov = null, borde = null, sucia = true, firma = '';
   const v3 = (f, t) => new THREE.Vector3(...VISTA.a[f].map((v, i) => lerp(v, VISTA.b[f][i], t)));
 
   function aplicar(dt, quieto) {
@@ -137,14 +137,13 @@ export async function crearEdificio(canvas, { chico = false, avance = () => {} }
     const look = v3('look', t), sph = new THREE.Spherical().setFromVector3(v3('pos', t).sub(look));
     let fov = lerp(VISTA.a.fov, VISTA.b.fov, t), x = lerp(VISTA.a.x, VISTA.b.x, t), y = lerp(VISTA.a.y, VISTA.b.y, t) - pisoSel.k * .055;
     // ventanas más cuadradas: se abre el plano y sube el edificio, para que entre entero junto al panel
-    const cuad = retrato || tarjeta ? 1 : Math.max(1, 1.62 / (W / H));
+    const cuad = retrato ? 1 : Math.max(1, 1.62 / (W / H));
     if (cuad > 1) { fov = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * cuad)); y -= Math.min(.16, (cuad - 1) * .45); }
-    if (tarjeta) { x = 0; y = .015; fov = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(12.5)) * Math.max(1, 1.45 / (W / H)))); }
-    else if (retrato) {
+    if (retrato) {
       x = VISTA.m.x; fov = VISTA.m.fov;
       if (borde) { const libre = Math.max(110, borde[1] - borde[0]); y = (borde[0] + borde[1]) / 2 / H - .5; fov = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(fov / 2)) * Math.max(1, .5 * H / libre, .8 * H / W))); }
     }
-    sph.theta += giro.v + mouse.sx * (tarjeta ? .42 : .05); sph.phi = clamp(sph.phi - mouse.sy * .03 - pisoSel.k * .42, .2, 1.5); sph.radius *= 1 - pisoSel.k * .06;
+    sph.theta += giro.v + mouse.sx * .05; sph.phi = clamp(sph.phi - mouse.sy * .03 - pisoSel.k * .42, .2, 1.5); sph.radius *= 1 - pisoSel.k * .06;
     camera.position.setFromSpherical(sph).add(look); camera.lookAt(look); camera.fov = fov; camera.aspect = W / H;
     camera.setViewOffset(W, H, -x * W, -y * H, W, H); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     if (mov) renderer.shadowMap.needsUpdate = true;
@@ -170,24 +169,22 @@ export async function crearEdificio(canvas, { chico = false, avance = () => {} }
   return {
     unidades,
     medir() { W = canvas.clientWidth || 1; H = canvas.clientHeight || 1; retrato = W / H < .85; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); sucia = true; },
-    /** En la tarjeta el edificio va centrado y gira con el cursor; en la ficha deja lugar al panel. */
-    enTarjeta(v) { tarjeta = v; giro.to = giro.v = 0; borde = null; mouse.x = mouse.y = 0; if (v) { mouse.sx = mouse.sy = 0; } sucia = true; },
+    /** Vuelve a la vista inicial. */
+    reiniciar() { giro.to = giro.v = 0; borde = null; mouse.x = mouse.y = mouse.sx = mouse.sy = 0; sucia = true; },
     avance(v) { p = v; },
     /** Avanza y dibuja si algo cambió, o si se lo piden por venir de la otra escena. */
     cuadro(dt, quieto, forzar) { if (forzar) renderer.shadowMap.needsUpdate = true; if (!aplicar(dt, quieto) && !sucia && !forzar) return false; sucia = false; dibujar(); return true; },
     mouse(x, y) { const r = canvas.getBoundingClientRect(); mouse.x = clamp((x - r.left) / r.width * 2 - 1, -1, 1); mouse.y = clamp((y - r.top) / r.height * 2 - 1, -1, 1); mouse.ndc.set((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2); },
-    centrar() { mouse.x = mouse.y = 0; },
     pasar() {
       ray.setFromCamera(mouse.ndc, camera);
       const r = ray.intersectObjects(picks.filter(q => q.parent.visible && (!pisoSel.id || q.userData.u.f === pisoSel.id)), false)[0], u = r ? r.object.userData.u : null;
       if (u !== hov) { hov = u; pintar(); } return u;
     },
     soltar() { if (hov) { hov = null; pintar(); } },
-    elegir(c) { sel = unidades.find(u => u.c === c) || null; pintar(); return sel; },
+    elegir(c) { sel = unidades.find(u => u.c === c) || null; pintar(); },
     piso(id) { pisoSel.id = id; hov = null; volM.depthTest = !!id; pintar(); },
     noche(v) { nocheTo = v ? 1 : 0; },
-    girar(d) { giro.to = clamp(giro.to + d, -Math.PI, Math.PI); }, enderezar() { giro.to = 0; },
-    franja(a, b) { if (!borde) borde = [a, b]; borde[0] = a; borde[1] += (b - borde[1]) * .18; },
-    info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles })
+    girar(d) { giro.to = clamp(giro.to + d, -Math.PI, Math.PI); },
+    franja(a, b) { if (!borde) borde = [a, b]; borde[0] = a; borde[1] += (b - borde[1]) * .18; }
   };
 }

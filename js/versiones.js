@@ -1,7 +1,7 @@
 /* Botón para pasar de Taller, la principal, a La sala y volver. Se ve en la computadora propia (npm run dev)
    y en el sitio publicado solo si el enlace termina en ?versiones. Las visitas no lo ven. */
-const local = ['localhost', '127.0.0.1'].includes(location.hostname), opciones = new URLSearchParams(location.search);
-if ((local || opciones.has('versiones')) && !opciones.has('captura')) {
+const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+if (local || new URLSearchParams(location.search).has('versiones')) {
   const raiz = new URL('../', import.meta.url), sala = new URL('sala/', raiz), enSala = location.pathname.startsWith(sala.pathname);
   const caja = document.createElement('div'), s = caja.attachShadow({ mode: 'open' });   // aparte, para que no se mezclen los estilos de cada sitio
   caja.style.cssText = 'position:fixed;right:1rem;bottom:1rem;z-index:60';

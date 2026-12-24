@@ -18,8 +18,6 @@ summary { list-style: none; cursor: pointer; } summary::-webkit-details-marker {
 .barra a { text-decoration: none; white-space: nowrap; } .marca { margin-right: auto; font-weight: 600; } .menu { display: flex; gap: clamp(.9rem, 1.8vw, 1.7rem); }
 .menu a { padding: .4rem 0; font-size: .96875rem; }
 @media (max-width: 859px) { .menu { display: none; } }
-.proyectos { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem clamp(1.25rem, 2.4vw, 2.25rem); } .proyecto { position: relative; cursor: pointer; }
-@media (max-width: 759px) { .proyectos { grid-template-columns: 1fr; } }
 /* Los colores de texto cambian juntos, desde la raíz */
 @property --tinta { syntax: '<color>'; inherits: true; initial-value: #111111; }
 @property --gris { syntax: '<color>'; inherits: true; initial-value: #555555; }
@@ -28,4 +26,4 @@ html { transition: --tinta .7s, --gris .7s; }
 .carga { position: fixed; inset: 0; z-index: 15; display: grid; place-items: center; background: var(--papel); color: var(--tinta); transition: opacity .9s, visibility .9s; } .listo .carga { opacity: 0; visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
 /* En el celular el nombre fijo deja lugar a los títulos una vez que se baja */
-@media (max-width: 859px) { .marca { transition: opacity .3s, visibility .3s; } [data-seccion]:not([data-seccion='']):not([data-seccion='inicio']) .marca { opacity: 0; visibility: hidden; } .selector { bottom: .6rem; } }
+@media (max-width: 859px) { .marca { transition: opacity .3s, visibility .3s; } [data-seccion]:not([data-seccion='']):not([data-seccion='inicio']) .marca { opacity: 0; visibility: hidden; } }

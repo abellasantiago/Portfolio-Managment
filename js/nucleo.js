@@ -9,13 +9,10 @@ export const chico = matchMedia('(max-width: 799px)').matches, raiz = document.d
 
 $$('[data-c]').forEach(e => { e.innerHTML = PLANTILLAS[e.dataset.c](); });
 document.body.insertAdjacentHTML('beforeend', FICHAS);
-$('[data-barra]')?.insertAdjacentHTML('beforeend', `<a class="marca" href="#inicio">Santiago Abella</a><nav class="menu" aria-label="Principal">${SECCIONES.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav><a class="cv" href="${CV}" download>Descargar CV</a>`);
-
-const opciones = new URLSearchParams(location.search);
-if (opciones.has('captura')) document.head.insertAdjacentHTML('beforeend', '<style>*, *::before, *::after { transition: none !important; } html { scroll-behavior: auto !important; }</style>');   // para sacar capturas
+$('[data-barra]').insertAdjacentHTML('beforeend', `<a class="marca" href="#inicio">Santiago Abella</a><nav class="menu" aria-label="Principal">${SECCIONES.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</nav><a class="cv" href="${CV}" download>Descargar CV</a>`);
 
 /* Demos reales de Proyectos */
-export const demos = $('[data-proyecto]') ? proyectos({ quieto, chico, alAbrir() { raiz.style.overflow = 'hidden'; }, alCerrar() { raiz.style.overflow = ''; } }) : null;
+const demos = proyectos({ quieto, chico, alAbrir() { raiz.style.overflow = 'hidden'; }, alCerrar() { raiz.style.overflow = ''; } });
 export const abrirDemo = id => $(`[data-abrir="ficha-${id}"]`).click();
 
 /* Puntero suavizado, de -1 a 1 */
@@ -41,10 +38,8 @@ export const marcar = id => { if (id === activa) return; activa = id; raiz.datas
 /** Bucle único. Con una ficha abierta, el mundo de atrás se detiene. */
 export function bucle(f) {
   let antes = performance.now();
-  /* Costo real de un cuadro, incluida la GPU: en la consola, __costo() */
-  window.__f = f; window.__costo = (veces = 20) => { const c = $('.mundo'), gl = c.getContext('webgl2'), px = new Uint8Array(4); f(.016, performance.now() / 1000); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t0 = performance.now(); for (let i = 0; i < veces; i++) { f(.016, performance.now() / 1000); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return `${((performance.now() - t0) / veces).toFixed(1)} ms por cuadro, ${c.width}x${c.height}`; };
-  const paso = t => { requestAnimationFrame(paso); const dt = Math.min(.05, (t - antes) / 1000 || .016); antes = t; if (document.hidden) return; puntero.sx = lerp(puntero.sx, quieto() ? 0 : puntero.x, 1 - Math.exp(-dt * 5)); puntero.sy = lerp(puntero.sy, quieto() ? 0 : puntero.y, 1 - Math.exp(-dt * 5)); demos?.cuadro(dt); if (!demos?.abierta) f(dt, t / 1000); };
-  requestAnimationFrame(paso); addEventListener('resize', () => demos?.medir());
+  const paso = t => { requestAnimationFrame(paso); const dt = Math.min(.05, (t - antes) / 1000 || .016); antes = t; if (document.hidden) return; puntero.sx = lerp(puntero.sx, quieto() ? 0 : puntero.x, 1 - Math.exp(-dt * 5)); puntero.sy = lerp(puntero.sy, quieto() ? 0 : puntero.y, 1 - Math.exp(-dt * 5)); demos.cuadro(dt); if (!demos.abierta) f(dt, t / 1000); };
+  requestAnimationFrame(paso); addEventListener('resize', () => demos.medir());
 }
-export const listo = () => { raiz.classList.add('listo'); window.__listo = Math.round(performance.now()); };
+export const listo = () => { raiz.classList.add('listo'); };
 export const fallo = e => { console.error('El sitio queda sin 3D:', e); raiz.classList.add('listo', 'sin-3d'); };

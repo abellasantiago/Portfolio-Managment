@@ -146,7 +146,7 @@ async function crear() {
   $$('[data-ir]').forEach(b => { b.onclick = () => acercarse(b.dataset.ir); });
 
   /* Recorrido: se camina hasta cada muro y después se lo rodea por el lado libre */
-  const ids = MUROS.map(m => m.id), viaje = chico ? null : recorrido(ids), leer = viaje ? viaje.leer : lectura(undefined, .34), pos = V(), mira = V(), A = V(), B = V(), PA = V(), miraS = V(0, 2, 0), COL = new THREE.Color();
+  const ids = MUROS.map(m => m.id), leer = chico ? lectura(undefined, .34) : recorrido(ids), pos = V(), mira = V(), A = V(), B = V(), PA = V(), miraS = V(0, 2, 0), COL = new THREE.Color();
   /* Un solo camino para toda la sala, sin quiebres. Se mide en metros: a igual avance, igual distancia */
   const puntos = MUROS.flatMap((m, i) => { const s = MUROS[i + 1], l = m.paso, c = V(...m.cam); return s ? [c, V(lerp(m.cam[0], l, .7), 1.66, m.z + 3.9), V(l, 1.64, m.z - .3), V(lerp(l, s.cam[0], .3), 1.66, m.z - 3.4)] : [c]; });
   const camino = new THREE.CatmullRomCurve3(puntos, false, 'centripetal'), NT = MUROS.length - 1; camino.arcLengthDivisions = NT * 600; const metros = camino.getLengths(), total = metros[NT * 600], parada = MUROS.map((_, i) => metros[i * 600]), ritmoP = parada.map((p, i) => ((parada[i + 1] ?? p) - (parada[i - 1] ?? p)) / (i && i < NT ? 2 : 1));
@@ -171,13 +171,12 @@ async function crear() {
     marcaP = $('.yo', plano); conoP = $('.cono', plano); nombreP = $('p', plano); $$('a', plano).forEach((a, i) => { a.onpointerenter = () => { nombreP.textContent = a.getAttribute('aria-label'); nombreP.dataset.fijo = i; }; a.onpointerleave = () => { delete nombreP.dataset.fijo; ultimo = -1; }; });
   }
 
-  const captura = new URLSearchParams(location.search).has('captura');
-  let entrada = quieto() || scrollY > 200 || captura ? 1 : 0, animando = 1, firma = '', vAhora = 0, abre = 0, manual = null, calma = 0, nitida = false, anima = false, turno = 0; const mL = new THREE.Matrix4(), ejeX = V(), ejeY = V(), ejeZ = V(), pL = V(), texel = 34 / sol.shadow.mapSize.x;
+  let entrada = quieto() || scrollY > 200 ? 1 : 0, animando = 1, firma = '', vAhora = 0, abre = 0, manual = null, calma = 0, nitida = false, anima = false, turno = 0; const mL = new THREE.Matrix4(), ejeX = V(), ejeY = V(), ejeZ = V(), pL = V(), texel = 34 / sol.shadow.mapSize.x;
   const cuadro = (dt, t) => {
     const l = manual ?? leer(dt), i = l.i, sig = Math.min(MUROS.length - 1, i + 1), m = MUROS[i], s = MUROS[sig], aire = Math.max(1, 1.52 / (W / H)), k = q => 1 - Math.exp(-dt * (quieto() ? 99 : q)); uT.value = quieto() ? 0 : t; vAhora = i === sig ? i : i + l.f;
     /* En pantallas grandes la posición sale directa del recorrido: nada persigue a nada, así que al llegar no queda nada por acomodar */
     const f = i === sig ? 0 : chico ? suave((l.f - .28) / .72) : l.f, uC = i + f, pasillo = Math.sin(f * Math.PI) ** 2;
-    const vivo = raiz.classList.contains('listo') || captura; if (vivo && entrada < 1) entrada = Math.min(1, entrada + dt / 3.2); const en = 1 - Math.pow(1 - entrada, 4);
+    const vivo = raiz.classList.contains('listo'); if (vivo && entrada < 1) entrada = Math.min(1, entrada + dt / 3.2); const en = 1 - Math.pow(1 - entrada, 4);
     enCamino(uC, pos); pos.z += (1 - en) * 3.6 * suave(1 - uC);
     /* La mirada parte de donde estaba y se va hacia el muro siguiente en un solo giro, apenas inclinada hacia el paso */
     A.set(m.mira[0] - m.cam[0], m.mira[1] - m.cam[1], m.z - m.cam[2]).normalize(); B.set(s.mira[0], s.mira[1], s.z).sub(pos).normalize(); const giro = suave5(f / .72), guia = Math.sin(clamp(f / .6) * Math.PI) ** 2 * .07;
@@ -219,12 +218,11 @@ async function crear() {
     if (marcaP) { const x = aX(cz), y = aY(camera.position.x), g = Math.atan2(miraS.x - camera.position.x, cz - miraS.z) * 57.3; marcaP.setAttribute('cx', x.toFixed(1)); marcaP.setAttribute('cy', y.toFixed(1)); conoP.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${g.toFixed(1)})`); if (ultimo !== seccion && nombreP.dataset.fijo == null) { ultimo = seccion; nombreP.textContent = seccion ? SECCIONES[seccion - 1][1] : 'Entrada'; } }
     espejo.visible = !chico; espejo.material.uniforms.uT.value = uT.value; espejo.material.uniforms.ojo.value.copy(camera.position); /* Quieta, la imagen se dibuja a resolución completa; andando o con algo en movimiento, a la que este equipo sostiene a 60 cuadros */
     if (Math.abs(l.vel) > 3 || entrada < 1 || foco.v > .01 || anima || Math.abs(puntero.x - puntero.sx) + Math.abs(puntero.y - puntero.sy) > .012) calma = 0; else calma += dt; const fija = !chico && (manual ? nitida : calma > .04);
-    if (!manual && !captura) post.ritmo(dt * 1000, fija); if (fija && !manual && !captura && turno++ % 2) return; dibujos++; post.render(scene, camera, fija, !manual);
+    if (!manual) post.ritmo(dt * 1000, fija); if (fija && !manual && turno++ % 2) return; dibujos++; post.render(scene, camera, fija, !manual);
   };
   /* Con las puertas cerradas se recorre toda la sala una vez: texturas, sombras y materiales quedan en la placa y no hay tirones después */
   { const gl = renderer.getContext(), px = new Uint8Array(4), espera = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); await renderer.compileAsync(scene, camera); scene.traverse(o => { for (const c of ['map', 'alphaMap']) if (o.material?.[c]) renderer.initTexture(o.material[c]); }); for (let n = 0; n < 7; n++) for (const x of n < 6 ? [0, .5] : [0]) { manual = { i: n, f: x, vel: 0 }; cuadro(.016, 0); espera(); progreso(.9 + n * .015); if (x) await new Promise(r => setTimeout(r)); }
-    const T = []; for (const n of [0, 3, 3, 4]) { manual = { i: n, f: 0, vel: 0 }; cuadro(.016, 0); espera(); const t0 = performance.now(); cuadro(.016, 0); espera(); T.push(performance.now() - t0); } nitida = true; cuadro(.016, 0); espera(); const tn = performance.now(); cuadro(.016, 0); espera(); const quietaMs = performance.now() - tn; nitida = false; if (!captura) post.calibrar(Math.max(...T.slice(1)), quietaMs); manual = null; firma = ''; miraS.set(0, 2, 0); }
-  if (captura) window.__camara = () => ({ ...viaje?.estado, p: camera.position.toArray(), q: camera.quaternion.toArray(), fov: camera.fov });
+    const T = []; for (const n of [0, 3, 3, 4]) { manual = { i: n, f: 0, vel: 0 }; cuadro(.016, 0); espera(); const t0 = performance.now(); cuadro(.016, 0); espera(); T.push(performance.now() - t0); } nitida = true; cuadro(.016, 0); espera(); const tn = performance.now(); cuadro(.016, 0); espera(); const quietaMs = performance.now() - tn; nitida = false; post.calibrar(Math.max(...T.slice(1)), quietaMs); manual = null; firma = ''; miraS.set(0, 2, 0); }
   cuadro(.016, 0); progreso(1); bucle(cuadro); setTimeout(listo, 250);
 }
 crear().catch(fallo);

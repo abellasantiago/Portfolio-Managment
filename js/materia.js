@@ -4,7 +4,7 @@ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { lerp } from './nucleo.js';
 
-export const azar = semilla => { let s = semilla * 9301 + 7; return () => (s = (s * 9301 + 49297) % 233280) / 233280; };
+const azar = semilla => { let s = semilla * 9301 + 7; return () => (s = (s * 9301 + 49297) % 233280) / 233280; };
 export const RUIDO = `float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
   float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
   float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<3;i++){s+=a*n2(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}`;
@@ -74,15 +74,15 @@ export function letras(fuente, texto, cuerpo, fondo, tracking = -.028, bisel = .
 export const unir = l => mergeGeometries(l.partes.map(p => p.g.clone().translate(p.x, 0, 0)));
 
 /* Pintura sobre el muro: un lienzo en metros. Se seca de izquierda a derecha al acercarse */
-const PPM = 480;
-export function pintura(ancho, alto, dibujar, { color = '#1d1a17', ppm = PPM } = {}) {
+const ppm = 480;
+export function pintura(ancho, alto, dibujar, { color = '#1d1a17' } = {}) {
   const c = document.createElement('canvas'); c.width = Math.round(ancho * ppm); c.height = Math.round(alto * ppm); const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.textBaseline = 'alphabetic';
   const tono = a => { const v = Math.round(255 * a); return `rgb(${v},${v},${v})`; };
   const api = {
     linea(px, py, w, g = .008, a = 1) { x.fillStyle = tono(a); x.fillRect(px * ppm, py * ppm, w * ppm, Math.max(1, g * ppm)); },
     /* Escribe con corte de línea y devuelve la altura donde termina */
-    texto(t, px, py, cuerpo, { peso = 400, a = 1, max = 99, inter = 1.36, tr = -.005, centro = false } = {}) {
-      x.fillStyle = tono(a); x.font = `${peso} ${cuerpo * ppm}px Archivo`; x.letterSpacing = `${tr * cuerpo * ppm}px`; x.textAlign = centro ? 'center' : 'left'; let y = py, l = ''; const sale = [];
+    texto(t, px, py, cuerpo, { peso = 400, a = 1, max = 99, inter = 1.36, tr = -.005 } = {}) {
+      x.fillStyle = tono(a); x.font = `${peso} ${cuerpo * ppm}px Archivo`; x.letterSpacing = `${tr * cuerpo * ppm}px`; let y = py, l = ''; const sale = [];
       for (const p of t.split(' ')) { const s = l ? `${l} ${p}` : p; if (l && x.measureText(s).width > max * ppm) { sale.push(l); l = p; } else l = s; } sale.push(l);
       for (const s of sale) { x.fillText(s, px * ppm, y * ppm); y += cuerpo * inter; } return y;
     },

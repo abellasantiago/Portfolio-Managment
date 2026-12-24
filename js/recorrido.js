@@ -62,5 +62,5 @@ export function recorrido(ids) {
     } else poner();
     const i = Math.min(fin, Math.floor(u)); return { i, f: u - i, v, vel: viaje || suelto ? 1000 : 0 };
   };
-  return { leer, ir, paso, get estado() { return { u, v, destino: viaje?.destino ?? u, suelto }; } };
+  return leer;
 }
