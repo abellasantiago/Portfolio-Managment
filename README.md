@@ -13,14 +13,12 @@ Una sala de hormigón que se camina con el scroll, de la mañana a la puesta de 
 | **Showroom 3D de Chaná I** | El edificio se gira, se abre por nivel, se ve de noche y muestra la ficha de cada unidad. Un botón lleva al showroom completo, publicado como artifact. |
 | **Sitio web de Estudio 21** | Un monitor y un teléfono recorren el sitio con el scroll. Un botón lleva al sitio publicado. |
 
-## Las tres versiones
+## Las dos versiones
 
 | Rama | Sitio |
 | :--- | :--- |
-| `portfolio-v1` | A color, con el retrato de piezas 3D |
-| `portfolio-v2` | Oscuro, con piezas de metal que recorren la página |
-| `portfolio-v3` | La sala (esta) |
-| `main` | El que está publicado |
+| `main` | La sala (esta), la que está publicada |
+| `portfolio-oscuro` | Oscuro, con piezas de metal que recorren la página |
 
 ## Ejecutar
 
@@ -28,11 +26,11 @@ Hace falta Node.js. No hay dependencias que instalar ni compilación.
 
 ```bash
 npm run dev       # este sitio, en http://localhost:4321
-npm run mostrar   # los tres sitios, en http://localhost:4330
+npm run mostrar   # los dos sitios, en http://localhost:4330
 npm run check     # revisa la sintaxis
 ```
 
-`npm run mostrar` lee cada sitio de su rama. El de la rama en la que estás incluye los cambios sin guardar; los otros muestran lo último guardado con commit.
+`npm run mostrar` lee cada sitio de su rama. El de la rama en la que estás incluye los cambios sin guardar; el otro muestra lo último guardado con commit.
 
 ## Para actualizar
 
