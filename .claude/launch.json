@@ -1,7 +1,6 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "portfolio", "runtimeExecutable": "node", "runtimeArgs": ["server.mjs"], "port": 4321 },
-    { "name": "mostrar", "runtimeExecutable": "node", "runtimeArgs": ["mostrar.mjs"], "port": 4330 }
+    { "name": "portfolio", "runtimeExecutable": "node", "runtimeArgs": ["server.mjs"], "port": 4321 }
   ]
 }

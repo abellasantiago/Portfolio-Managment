@@ -26,11 +26,8 @@ Hace falta Node.js. No hay dependencias que instalar ni compilación.
 
 ```bash
 npm run dev       # este sitio, en http://localhost:4321
-npm run mostrar   # los dos sitios, en http://localhost:4330
 npm run check     # revisa la sintaxis
 ```
-
-`npm run mostrar` lee cada sitio de su rama. El de la rama en la que estás incluye los cambios sin guardar; el otro muestra lo último guardado con commit.
 
 ## Para actualizar
 
@@ -54,5 +51,4 @@ npm run check     # revisa la sintaxis
 - Three.js se carga desde jsDelivr y la tipografía, Archivo, de Google Fonts y jsDelivr: hace falta internet.
 - Si el equipo no llega a 60 cuadros por segundo, baja sola la resolución.
 - En el celular los textos van en paneles sobre la sala. Respeta «reducir movimiento».
-- `mockups/` guarda las cinco propuestas iniciales, solo para consulta.
 - La geometría de Chaná I sale de los planos del proyecto.
