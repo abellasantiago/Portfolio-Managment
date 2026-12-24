@@ -10,7 +10,7 @@ import { cargarModelo } from './modelo.js';
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = t => 1 - Math.pow(1 - clamp(t), 3);
-const DIA = new THREE.Color(0xd3dedb), NOCHE = new THREE.Color(0x0c1f1b), ACENTO = 0x1f8a70;
+const DIA = new THREE.Color(0xc6d0d6), NOCHE = new THREE.Color(0x1a242d), ACENTO = 0xe0a05a;
 const ORDEN = ['PB', 'N1', 'N2', 'N3', 'AZ'];
 
 /** Volúmenes simples a partir de contornos: las unidades que se tocan. */
@@ -110,14 +110,14 @@ export async function crearEdificio(canvas, { chico = false, avance = () => {} }
 
   /* --- Estado -------------------------------------------------------------------------------- */
   const mouse = { x: 0, y: 0, sx: 0, sy: 0, ndc: new THREE.Vector2(9, 9) }, giro = { v: 0, to: 0 }, pisoSel = { id: null, k: 0 }, sube = Object.fromEntries(ORDEN.map(k => [k, 0]));
-  let W = 1, H = 1, retrato = false, tarjeta = true, p = 0, noche = 0, nocheTo = 0, sel = null, hov = null, borde = null, sucia = true, firma = '';
+  let W = 1, H = 1, retrato = false, tarjeta = true, p = 0, noche = 1, nocheTo = 1, sel = null, hov = null, borde = null, sucia = true, firma = '';
   const v3 = (f, t) => new THREE.Vector3(...VISTA.a[f].map((v, i) => lerp(v, VISTA.b[f][i], t)));
 
   function aplicar(dt, quieto) {
     const t = ease(p), k = q => 1 - Math.exp(-dt * q); let mov = false;
     noche = Math.abs(nocheTo - noche) < .003 ? nocheTo : noche + (nocheTo - noche) * k(quieto ? 60 : 3.2);
-    uNoche.value = noche * lerp(3.6, 1.05, pisoSel.k); vidrios.forEach(m => { m.opacity = lerp(.5, .2, noche); }); cortinas.forEach(m => { m.emissiveIntensity = noche * .75; }); fondo.copy(DIA).lerp(NOCHE, noche); sol.intensity = lerp(2.7, .3, noche); sol.color.set(0xfff0dc).lerp(new THREE.Color(0x9fb9ff), noche); cielo.intensity = lerp(.45, .12, noche);
-    scene.environmentIntensity = lerp(.8, .13, noche); pisoM.opacity = lerp(.3, .5, noche);
+    uNoche.value = noche * lerp(3.6, 1.05, pisoSel.k); vidrios.forEach(m => { m.opacity = lerp(.5, .2, noche); }); cortinas.forEach(m => { m.emissiveIntensity = noche * .75; }); fondo.copy(DIA).lerp(NOCHE, noche); sol.intensity = lerp(2.7, .85, noche); sol.color.set(0xfff0dc).lerp(new THREE.Color(0x9fb9ff), noche); cielo.intensity = lerp(.45, .3, noche);
+    scene.environmentIntensity = lerp(.8, .3, noche); pisoM.opacity = lerp(.3, .5, noche);
 
     // los pisos bajan uno tras otro al entrar; al elegir uno, los de arriba se levantan
     const idx = ORDEN.indexOf(pisoSel.id);

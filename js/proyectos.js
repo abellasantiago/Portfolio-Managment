@@ -30,7 +30,7 @@ export function proyectos({ quieto, chico, debug, alAbrir, alCerrar }) {
   function cerrar() {
     const t = abierta; if (!t) return;
     transicion(t.ficha, t.marco, () => {
-      abierta = null; if (t === chana) { panel.salir(); ponerNoche(false); document.body.classList.remove('sobre-unidad'); }
+      abierta = null; if (t === chana) { panel.salir(); ponerNoche(true); document.body.classList.remove('sobre-unidad'); }
       t.marco.append(t.demo); t.ficha.close(); alCerrar(); acomodar(); t.boton.focus({ preventScroll: true });
     });
   }

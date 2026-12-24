@@ -1,49 +1,51 @@
 /* ==========================================================================
-   Página: navegación, retrato, aptitudes y proyectos.
+   Página: navegación, pared de lamas, luz del cursor y proyectos.
    El contenido está completo en el HTML; todo esto es mejora progresiva.
    ========================================================================== */
 import { proyectos } from './proyectos.js';
-import { aptitudes } from './aptitudes.js';
 
 const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)];
 const raiz = document.documentElement, barra = $('.barra'), inicio = $('#inicio');
 const menosMov = matchMedia('(prefers-reduced-motion: reduce)'), quieto = () => menosMov.matches;
 const chico = innerWidth < 800 || (navigator.hardwareConcurrency || 8) <= 4, debug = new URLSearchParams(location.search).has('debug');
 
-/* --- Dibujos 3D: se mueven solo mientras se ven. Si el equipo no llega, se quedan quietos ---------------- */
-const dibujos = [];
-function dibujo(canvas, crear, margen) {
-  const d = { obra: null, visible: false, lentos: 0 }; dibujos.push(d);
-  new IntersectionObserver(async (es, o) => {
-    if (!es.some(e => e.isIntersecting)) return; o.disconnect();
-    try { const obra = await crear(canvas, await import('./piezas.js')); obra.medir(); obra.cuadro(.016, true); d.obra = obra; canvas.classList.add('lista'); } catch (e) { console.warn('Un dibujo no pudo iniciar:', e); canvas.classList.add('sin-3d'); }
-  }, { rootMargin: margen }).observe(canvas);
-  new IntersectionObserver(es => { d.visible = es.at(-1).isIntersecting; }).observe(canvas);
-  return d;
+/* --- Lamas: una sola escena fija detrás de la página, que toma otra forma en cada sección ------------- */
+const lienzo = $('[data-lamas]'), aptitudes = $('#aptitudes'), areas = $$('[data-figura]'), alta = matchMedia('(min-height: 641px)'); let lamas = null, lentos = 0, area = -1;
+import('./lamas.js').then(({ crearLamas }) => { const l = crearLamas(lienzo, { chico }); l.medir(); l.cuadro(.016, true); lamas = l; lienzo.classList.add('lista'); tablero(); ultimoY = -1; }).catch(e => console.warn('La página queda sin 3D:', e));
+// sección, qué forma toma, cuánto se ve detrás del texto y a qué altura de la ventana cambia
+const FORMAS = [['perfil', 'campo', 1, .72], ['experiencia', 'campo', .38, .6], ['proyectos', 'campo', .22, .6], ['educacion', 'anillo', .42, .7], ['aptitudes', 'gestion', 1, .3], ['contacto', 'muro', 1, .75]].map(([id, ...r]) => [document.getElementById(id), ...r]);
+/* Aptitudes: con 3D, la sección queda fija y cada tramo de scroll muestra un área */
+const vivo = () => aptitudes.classList.contains('vivo');
+function tablero() { aptitudes.classList.toggle('vivo', !!lamas && alta.matches); area = -1; }
+function elegirArea() {
+  const r = aptitudes.getBoundingClientRect(), n = Math.min(areas.length - 1, Math.max(0, Math.floor(-r.top / (r.height - innerHeight) * areas.length)));
+  if (n !== area) { area = n; areas.forEach((a, i) => { a.classList.toggle('activa', i === n); $('button', a).setAttribute('aria-current', String(i === n)); }); } return areas[n].dataset.figura;
 }
-const mover = (dt, ms) => dibujos.forEach(d => {
-  if (!d.obra || !d.visible || quieto() || d.lentos > 12) return;
-  d.obra.cuadro(dt, false); d.lentos = ms > 90 ? d.lentos + 1 : 0; if (d.lentos > 12) d.obra.cuadro(.016, true);
+areas.forEach((a, i) => {
+  const h = $('h3', a), b = document.createElement('button'); b.type = 'button'; b.append(...h.childNodes); h.append(b);
+  b.addEventListener('click', () => { if (!vivo()) return; const r = aptitudes.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * (i + .5) / areas.length, behavior: quieto() ? 'instant' : 'smooth' }); });
 });
-const ANGOSTA = matchMedia('(max-width: 859px), (orientation: portrait)');
-// El retrato es una imagen; con mouse, la reemplazan las piezas 3D, idénticas y ya armadas
-if (debug || matchMedia('(hover: hover) and (pointer: fine)').matches && !quieto()) dibujo($('[data-retrato]'), async (c, { crearPiezas, retrato, tenir }) => {
-  const r = await retrato('assets/img/santiago-abella-recorte.webp', { fino: 3 }), o = crearPiezas(c, { destinos: [r.fichas], colores: tenir(r), chico, vista: { fov: 20, z: 20, y: .56, ancho: 10.6, piso: -2.966, area: 6.5, m: { y: .55, z: 19, ancho: 5.3, piso: null }, usarM: () => ANGOSTA.matches } });
-  if (debug) window.__h = o; return o;
-}, '0px');
-let estudio = 0, aMano = false;
-const forma = dibujo($('[data-forma]'), async (c, { crearPiezas, figuras }) => { const o = crearPiezas(c, { ...figuras(), chico, gira: .22, espesor: .8, radio: .7, sombra: 0, vista: { fov: 28, z: 7.2, y: 0, area: 2.6 } }); o.elegir(estudio); return o; }, '60% 0px');
+function formaPorScroll() {
+  let f = ['muro', 1]; for (const [e, forma, ve, a] of FORMAS) if (e.getBoundingClientRect().top <= innerHeight * a) f = [forma, ve, e];
+  if (f[2] === aptitudes) f = vivo() ? [elegirArea(), 1] : ['anillo', .3];
+  if (!lamas) return; lamas.bajar(Math.max(0, FORMAS[0][0].getBoundingClientRect().top * .8 + innerHeight * .08)); lienzo.style.opacity = f[1];
+  if (lamas.formar(f[0], !!f[2] && f[0] === 'muro') && (quieto() || lentos > 20)) lamas.cuadro(.016, true);
+}
+function moverLamas(dt, ms) {
+  if (!lamas || quieto() || lentos > 20) return;
+  lamas.cuadro(dt, false); lentos = ms > 90 ? lentos + 1 : 0; if (lentos > 20) lamas.cuadro(.016, true);   // si el equipo no llega, queda quieta
+}
 
-/* --- Educación: la figura cambia con el estudio que se mira --------------------------- */
-const lista = $('[data-estudios]'), estudios = [...lista.children];
-const verEstudio = i => { if (i === estudio) return; estudio = i; forma.obra?.elegir(i); if (forma.lentos > 12) forma.obra?.cuadro(.016, true); };
-estudios.forEach((e, i) => e.addEventListener('pointerenter', p => { if (p.pointerType === 'mouse') { aMano = true; verEstudio(i); } }));
-lista.addEventListener('pointerleave', () => { aMano = false; });
-const estudioPorScroll = () => { if (aMano) return; const r = lista.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) verEstudio(Math.min(2, Math.max(0, Math.floor((innerHeight * .62 - r.top) / r.height * 3)))); };
-addEventListener('pointermove', e => { if (e.pointerType === 'mouse') dibujos.forEach(d => { if (d.visible) d.obra?.mouse(e.clientX, e.clientY); }); }, { passive: true });
-raiz.addEventListener('pointerleave', () => dibujos.forEach(d => d.obra?.mouse()));
+/* --- El retrato se mueve apenas y recibe la luz del lado del cursor ------------------------------------------------ */
+const retrato = $('.retrato');
+inicio.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !quieto()) { retrato.style.setProperty('--gx', (e.clientX / innerWidth - .5).toFixed(3)); retrato.style.setProperty('--gy', (e.clientY / innerHeight - .5).toFixed(3)); } }, { passive: true });
 
-const apts = aptitudes($('[data-aptitudes]'), $('[data-ordenar]'), quieto);
+/* --- La luz del cursor: la misma idea, en los paneles --------------------------------------- */
+addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return; lamas?.mouse(e.clientX, e.clientY);
+  const p = e.target.closest?.('.con-luz'); if (p) { const r = p.getBoundingClientRect(); p.style.setProperty('--x', `${e.clientX - r.left}px`); p.style.setProperty('--y', `${e.clientY - r.top}px`); }
+}, { passive: true });
+raiz.addEventListener('pointerleave', () => lamas?.mouse());
 
 /* --- El CV: un solo botón. Al llegar arriba, el de la portada viaja hasta su lugar en la barra ------------ */
 const cvPortada = $('.presenta .boton'), cvBarra = $('.barra .boton'), contactarme = cvPortada.nextElementSibling; let lugarCv = null;
@@ -62,17 +64,14 @@ function moverCv() {
 }
 
 /* --- Scroll ----------------------------------------------------------------------------- */
-const secciones = $$('main > section[id]').slice(1), enlaces = $$('.menu a'); let activa = null, ultimoY = -1;
-const bloques = [['inicio', 'cielo'], ['perfil', ''], ['educacion', 'manteca'], ['aptitudes', 'verde'], ['contacto', 'mandarina']].map(([id, c]) => [document.getElementById(id), c]);
+const secciones = $$('main section[id]').slice(1), enlaces = $$('.menu a'); let activa = null, ultimoY = -1;
 function leerScroll() {
   if (scrollY === ultimoY) return; ultimoY = scrollY;
   barra.classList.toggle('sobre-papel', scrollY > 24);
-  let sobre = ''; for (const [e, c] of bloques) if (e.getBoundingClientRect().top <= 40) sobre = c;
-  if (barra.dataset.sobre !== sobre) barra.dataset.sobre = sobre;
   let s = null; for (const e of secciones) if (e.getBoundingClientRect().top <= innerHeight * .4) s = e;
   if (scrollY + innerHeight >= raiz.scrollHeight - 4) s = secciones.at(-1);
   if (s !== activa) { activa = s; enlaces.forEach(a => s && a.hash === '#' + s.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); }
-  estudioPorScroll(); moverCv();
+  moverCv(); formaPorScroll();
 }
 
 /* --- Navegación ------------------------------------------------------------------------------ */
@@ -84,7 +83,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!a) return;
   const el = document.getElementById(a.hash.slice(1)); if (!el) return;
   e.preventDefault(); menuAbierto(false); history.replaceState(null, '', a.hash);
-  const y = el === inicio || el.id === 'contenido' ? 0 : Math.max(0, el.getBoundingClientRect().top + scrollY + (el.matches('.seccion') ? parseFloat(getComputedStyle(el).paddingTop) - 112 : el.matches('.contacto') ? -64 : -96));
+  const y = el === inicio || el.id === 'contenido' ? 0 : Math.max(0, el.getBoundingClientRect().top + scrollY + (el.matches('.vivo') ? 0 : el.matches('.seccion') ? parseFloat(getComputedStyle(el).paddingTop) - 112 : el.matches('.contacto') ? -64 : -96));
   scrollTo({ top: y, behavior: quieto() ? 'instant' : 'smooth' });
   const foco = el.id === 'contenido' ? el : el.querySelector('h1,h2,h3');
   if (foco && (e.detail === 0 || el.id === 'contenido')) { foco.tabIndex = -1; foco.focus({ preventScroll: true }); }
@@ -104,13 +103,13 @@ const fichas = proyectos({
 });
 
 /* --- Bucle ------------------------------------------------------------------------------------------ */
-const medir = () => { ultimoY = -1; lugarCv = null; dibujos.forEach(d => { if (d.obra) { d.obra.medir(); d.obra.cuadro(.001, true); } }); fichas.medir(); apts.medir(); };
+const medir = () => { ultimoY = -1; lugarCv = null; tablero(); if (lamas) { lamas.medir(); lamas.cuadro(.001, true); } fichas.medir(); };
 let antes = 0;
 function bucle(ahora) {
   requestAnimationFrame(bucle);
   const ms = ahora - antes, dt = Math.min(.05, ms / 1000 || .016); antes = ahora; if (document.hidden) return;
   leerScroll(); fichas.cuadro(dt);
-  if (!fichas.abierta) { mover(dt, ms); apts.cuadro(dt); }
+  if (!fichas.abierta) moverLamas(dt, ms);
 }
 addEventListener('resize', medir); document.fonts?.ready.then(medir);
 requestAnimationFrame(bucle);
