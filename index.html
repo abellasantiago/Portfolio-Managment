@@ -23,11 +23,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/", "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.mjs" } }</script>
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
+  <link rel="stylesheet" href="style.css?v=8">
+  <script type="importmap">{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+    "./js/proyectos.js": "./js/proyectos.js?v=8", "./js/aptitudes.js": "./js/aptitudes.js?v=8", "./js/piezas.js": "./js/piezas.js?v=8",
+    "./js/showroom.js": "./js/showroom.js?v=8", "./js/edificio.js": "./js/edificio.js?v=8", "./js/modelo.js": "./js/modelo.js?v=8"
+  } }</script>
+  <link rel="preload" as="image" href="assets/img/retrato.webp" type="image/webp" fetchpriority="high">
   <script>document.documentElement.classList.add('js');</script>
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js?v=8"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Santiago Abella","jobTitle":"Responsable de Administración y Gestión de Obras","worksFor":{"@type":"Organization","name":"Estudio 21"},"email":"santiagoabella.f@gmail.com","telephone":"+59894388662","address":{"@type":"PostalAddress","addressLocality":"Montevideo","addressCountry":"UY"},"alumniOf":"Universidad Católica del Uruguay","sameAs":["https://www.linkedin.com/in/santiagoabella/"],"knowsLanguage":["Español","Inglés"],"knowsAbout":["Administración","Control financiero","Gestión de proyectos","Microsoft Excel","Python","C#","JavaScript"]}</script>
 </head>
 <body>
@@ -51,6 +56,7 @@
 
   <main id="contenido" tabindex="-1">
     <section class="inicio" id="inicio">
+      <img class="retrato" src="assets/img/retrato.webp" width="1680" height="1400" alt="Retrato de Santiago Abella hecho con piezas de colores" fetchpriority="high">
       <canvas aria-hidden="true" data-retrato></canvas>
       <h1>Santiago <span>Abella</span></h1>
       <p class="cargo">Licenciado en Dirección de&nbsp;Empresas</p>
@@ -65,15 +71,15 @@
 
     <section class="ancho seccion perfil" id="perfil">
       <h2 class="oculto">Perfil</h2>
-      <p data-lectura>Soy Licenciado <img src="assets/img/santiago-abella-recorte.webp" width="540" height="750" alt="Retrato de Santiago Abella"> en Dirección de Empresas. Trabajo en la administración de un estudio de arquitectura y llevo la facturación de un laboratorio.</p>
-      <p data-lectura>También estudié desarrollo de software, y lo aplico en mi trabajo de todos los días.</p>
+      <p>Soy Licenciado en Dirección de Empresas. Trabajo en la administración de Estudio&nbsp;21, arquitectura, y llevo la facturación de un laboratorio.</p>
+      <p>También estudié desarrollo de software, y lo aplico en mi trabajo de todos los días.</p>
     </section>
 
     <section class="ancho seccion" id="experiencia">
       <h2>Experiencia</h2>
       <div class="trabajos">
         <details class="trabajo" open>
-          <summary><span class="fecha">2023 a hoy</span><h3>Responsable de Administración y Gestión de Obras <span class="lugar">Estudio 21, estudio de arquitectura</span></h3></summary>
+          <summary><span class="fecha">2023 a hoy</span><h3>Responsable de Administración y Gestión de Obras <span class="lugar">Estudio 21, arquitectura</span></h3></summary>
           <ul>
             <li>Administro varias obras en simultáneo y coordino plazos, documentación y prioridades.</li>
             <li>Diseñé los sistemas de seguimiento en Excel para el control presupuestario y la trazabilidad de los gastos.</li>
@@ -155,7 +161,7 @@
       <div class="ancho">
         <div class="aptitudes-cabeza">
           <h2>Aptitudes</h2>
-          <button class="boton boton-claro" type="button" data-ordenar hidden>Ordenar</button>
+          <button class="boton boton-claro" type="button" data-ordenar hidden>Desordenar</button>
         </div>
         <ul class="aptitudes" data-aptitudes>
           <li class="grupo" style="--c:var(--manteca)"><h3 class="ficha-apt">Gestión</h3><ul><li class="ficha-apt">Administración integral</li><li class="ficha-apt">Gestión de proyectos</li><li class="ficha-apt">Compras y proveedores</li><li class="ficha-apt">Organización y trazabilidad</li></ul></li>
@@ -175,7 +181,6 @@
           <a class="mail" href="mailto:santiagoabella.f@gmail.com">santiagoabella.f@gmail.com</a>
           <div class="acciones">
             <button class="boton" type="button" data-copiar="santiagoabella.f@gmail.com">Copiar email</button>
-            <a class="boton boton-linea" href="assets/CV_Santiago_Abella.pdf" download>Descargar CV</a>
           </div>
           <dl class="contacto-datos">
             <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/santiagoabella/" target="_blank" rel="noopener noreferrer">in/santiagoabella</a></dd></div>
@@ -188,7 +193,7 @@
     </section>
   </main>
 
-  <dialog class="ficha-proyecto" id="ficha-chana" aria-labelledby="t-chana" data-lenis-prevent>
+  <dialog class="ficha-proyecto" id="ficha-chana" aria-labelledby="t-chana">
     <button class="cerrar" type="button" aria-label="Cerrar" data-cerrar></button>
     <div class="escenario" data-lugar>
       <p class="cargando" data-cargando role="status"></p>
@@ -226,7 +231,7 @@
     </div>
   </dialog>
 
-  <dialog class="ficha-proyecto" id="ficha-sitio" aria-labelledby="t-sitio" data-lenis-prevent>
+  <dialog class="ficha-proyecto" id="ficha-sitio" aria-labelledby="t-sitio">
     <button class="cerrar" type="button" aria-label="Cerrar" data-cerrar></button>
     <div class="recorrido">
       <div class="recorrido-fijo">

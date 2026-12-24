@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Piezas: el motivo del sitio es ordenar. Miles de fichas 3D sueltas que se
-   acomodan solas: en la portada forman el retrato y en Educación, una figura por
-   estudio. El cursor las desordena y ellas vuelven a su lugar.
+   Piezas: el motivo del sitio es ordenar. Miles de fichas 3D forman
+   el retrato de la portada y, en Educación, una figura por estudio. Aparecen ya
+   armadas; el cursor las desordena y ellas vuelven a su lugar.
    ========================================================================== */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -9,7 +9,6 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const azar = semilla => () => { semilla = (semilla * 16807) % 2147483647; return semilla / 2147483647; };
-const suave = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const PALETA = { verde: 0x14584a, mandarina: 0xff6a2b, cielo: 0xa9cdf2, manteca: 0xffd37a, crema: 0xf6efe2, rosa: 0xf4b6c0 };
 
 /* --- El retrato: fichas chicas donde hay detalle y grandes donde no ------------------------- */
@@ -63,9 +62,8 @@ export function crearPiezas(canvas, { destinos, colores, vista, chico = false, g
   // estado de cada ficha: posición, velocidad y giro
   const P = new Float32Array(N * 3), V = new Float32Array(N * 3), G = new Float32Array(N * 3), GV = new Float32Array(N * 3), L = new Float32Array(N), T = new Float32Array(N * 3), TG = new Float32Array(N * 3), TL = new Float32Array(N), S = new Float32Array(N * 4), M = malla.instanceMatrix.array, r = azar(71);
   const apuntar = i => destinos[i].forEach((f, k) => { T[k * 3] = f.x; T[k * 3 + 1] = f.y; T[k * 3 + 2] = f.z; TG[k * 3] = f.rx || 0; TG[k * 3 + 1] = f.ry || 0; TG[k * 3 + 2] = f.rz || 0; TL[k] = f.l; });
-  let actual = 0, t = 0, reloj = 0, quietas = false, fuga = 0, ang = 0, lento = 0; apuntar(0);
+  let actual = 0, quietas = false, ang = 0, lento = 0; apuntar(0);
   for (let k = 0; k < N; k++) {
-    const a = r() * 6.283, b = Math.sqrt(r()) * vista.nube; P[k * 3] = Math.cos(a) * b * 1.7; P[k * 3 + 1] = Math.sin(a) * b * .8; P[k * 3 + 2] = (r() - .35) * 5; for (let j = 0; j < 3; j++) G[k * 3 + j] = (r() - .5) * 7; L[k] = TL[k];
     S[k * 4] = r(); S[k * 4 + 1] = (r() - .5) * 2; S[k * 4 + 2] = (r() - .5) * 2; S[k * 4 + 3] = r();
   }
   const escribir = k => {
@@ -77,40 +75,38 @@ export function crearPiezas(canvas, { destinos, colores, vista, chico = false, g
   const fijar = () => { P.set(T); G.set(TG); L.set(TL); V.fill(0); GV.fill(0); for (let k = 0; k < N; k++) escribir(k); malla.instanceMatrix.needsUpdate = true; renderer.shadowMap.needsUpdate = true; };
 
   const raton = { x: 0, y: 0, sx: 0, sy: 0, hay: false, px: 0, py: 0, vel: 0 }, rayo = new THREE.Raycaster(), plano = new THREE.Plane(new THREE.Vector3(0, 0, 1), -.4), toca = new THREE.Vector3(99, 99, 0), antes = new THREE.Vector3(99, 99, 0), ndc = new THREE.Vector2(), inv = new THREE.Matrix4();
-  const encuadrar = () => { const v = W / H < .85 && vista.m ? { ...vista, ...vista.m } : vista; camera.fov = v.fov; camera.aspect = W / H; const dist = v.ancho ? Math.max(v.z, v.ancho / 2 / Math.tan(v.fov * Math.PI / 360) / camera.aspect) : v.z; camera.position.set(raton.sx * 1.5, v.y - raton.sy * .7, dist); camera.lookAt(0, v.y, 0); camera.setViewOffset(W, H, 0, -(v.baja || 0) * H, W, H); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); };
+  const encuadrar = () => { const v = vista.usarM?.() ? { ...vista, ...vista.m } : vista; camera.fov = v.fov; camera.aspect = W / H; const dist = v.ancho ? Math.max(v.z, v.ancho / 2 / Math.tan(v.fov * Math.PI / 360) / camera.aspect) : v.z, y = v.piso ? v.piso + dist * Math.tan(v.fov * Math.PI / 360) : v.y; camera.position.set(raton.sx * 1.5, y - raton.sy * .7, dist); camera.lookAt(0, y, 0); camera.setViewOffset(W, H, 0, -(v.baja || 0) * H, W, H); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); };
 
   function mover(dt) {
-    reloj += dt; let energia = 0; const f = suave(.12, 1, fuga), kT = 6 + 46 * suave(.1, 1.7, reloj), am = Math.exp(-dt * (5.2 + 3 * suave(.6, 2, reloj))), R2 = radio * radio;
+    let energia = 0; const kT = 52, am = Math.exp(-dt * 8.2), R2 = radio * radio;
     const hay = raton.hay && toca.x < 90, fx = hay && antes.x < 90 ? toca.x - antes.x : 0, fy = hay && antes.x < 90 ? toca.y - antes.y : 0, golpe = Math.min(1, Math.hypot(fx, fy) * 6); antes.copy(toca);
     for (let k = 0; k < N; k++) {
-      const i = k * 3, j = k * 4, pes = 1 / (1 + L[k] * 3), rez = suave(S[j] * .7, S[j] * .7 + .7, reloj), ka = kT * rez * (.75 + .5 * S[j + 3]);
-      const tx = T[i] + f * S[j + 1] * 5, ty = T[i + 1] - f * f * (3 + 7 * S[j]), tz = T[i + 2] + f * (S[j + 2] + .6) * 4;
-      let ax = (tx - P[i]) * ka, ay = (ty - P[i + 1]) * ka, az = (tz - P[i + 2]) * ka;
+      const i = k * 3, j = k * 4, pes = 1 / (1 + L[k] * 3), ka = kT * (.75 + .5 * S[j + 3]);
+      let ax = (T[i] - P[i]) * ka, ay = (T[i + 1] - P[i + 1]) * ka, az = (T[i + 2] - P[i + 2]) * ka;
       if (hay) { const dx = P[i] - toca.x, dy = P[i + 1] - toca.y, d2 = dx * dx + dy * dy; if (d2 < R2) { const q = 1 - Math.sqrt(d2) / radio, w = q * q * pes, d = Math.sqrt(d2) + .02; ax += dx / d * w * 9 + fx * w * 170; ay += dy / d * w * 9 + fy * w * 170; az += w * (26 + 95 * golpe); GV[i] += (S[j + 1] * 40 * golpe - dy * 16) * w * dt * 6; GV[i + 1] += (S[j + 2] * 40 * golpe + dx * 16) * w * dt * 6; GV[i + 2] += S[j + 1] * 24 * golpe * w * dt * 6; } }
       V[i] = (V[i] + ax * dt) * am; V[i + 1] = (V[i + 1] + ay * dt) * am; V[i + 2] = (V[i + 2] + az * dt) * am;
       P[i] += V[i] * dt; P[i + 1] += V[i + 1] * dt; P[i + 2] += V[i + 2] * dt;
-      for (let q = 0; q < 3; q++) { GV[i + q] = (GV[i + q] + (TG[i + q] + f * S[j + 1 + q % 2] * 4 - G[i + q]) * ka * .8 * dt) * am; G[i + q] += GV[i + q] * dt; }
+      for (let q = 0; q < 3; q++) { GV[i + q] = (GV[i + q] + (TG[i + q] - G[i + q]) * ka * .8 * dt) * am; G[i + q] += GV[i + q] * dt; }
       L[k] += (TL[k] - L[k]) * Math.min(1, dt * 5); energia += V[i] * V[i] + V[i + 1] * V[i + 1] + V[i + 2] * V[i + 2] + GV[i] * GV[i]; escribir(k);
     }
     malla.instanceMatrix.needsUpdate = true; renderer.shadowMap.needsUpdate = true; return energia / N;
   }
+  fijar();
   return {
     renderer, info: () => renderer.info.render, N,
     medir() { W = canvas.clientWidth || 1; H = canvas.clientHeight || 1; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); encuadrar(); quietas = false; },
     mouse(x, y) { if (x === undefined) { raton.hay = false; toca.set(99, 99, 0); return; } const q = canvas.getBoundingClientRect(); raton.x = (x - q.left) / q.width * 2 - 1; raton.y = (y - q.top) / q.height * 2 - 1; raton.hay = Math.abs(raton.x) < 1.05 && Math.abs(raton.y) < 1.05; quietas = false; },
     elegir(i) { if (i === actual) return; actual = i; apuntar(i); quietas = false; for (let k = 0; k < N; k++) for (let j = 0; j < 3; j++) { V[k * 3 + j] += (S[k * 4 + 1 + j % 2]) * 3.5; GV[k * 3 + j] += S[k * 4 + 1 + j % 2] * 9; } },
-    /** 0: todo en su lugar. 1: las fichas se soltaron. */
-    soltar(v) { if (Math.abs(v - fuga) > .001) { fuga = v; quietas = false; } },
     cuadro(dt, quieto) {
-      t += dt; const k = quieto ? 1 : 1 - Math.exp(-dt * 3), ax = raton.sx, ay = raton.sy;
+      const k = quieto ? 1 : 1 - Math.exp(-dt * 3), ax = raton.sx, ay = raton.sy;
       raton.sx += ((quieto ? 0 : raton.x) - raton.sx) * k; raton.sy += ((quieto ? 0 : raton.y) - raton.sy) * k; encuadrar();
       if (gira) { ang += quieto ? 0 : dt * gira; grupo.rotation.set(.62, ang + .5, 0); } grupo.updateMatrixWorld();
       if (raton.hay && !quieto) { rayo.setFromCamera(ndc.set(raton.x, -raton.y), camera); if (rayo.ray.intersectPlane(plano, toca) && gira) toca.applyMatrix4(inv.copy(grupo.matrixWorld).invert()); }
-      if (quieto) fijar(); else if (!quietas) { const e = mover(Math.min(dt, .033)); if (reloj > 3 && e < 1e-6 && !raton.hay) quietas = true; }
+      if (quieto) fijar(); else if (!quietas) { const e = mover(Math.min(dt, .033)); if (e < 1e-6 && !raton.hay) quietas = true; }
       else if (!gira && Math.hypot(raton.sx - ax, raton.sy - ay) < 1e-5) return;
       if (gira) renderer.shadowMap.needsUpdate = true;
       renderer.render(scene, camera);
-      if (!quieto && reloj > 1) { lento = dt > .036 ? lento + 1 : Math.max(0, lento - 2); if (lento > 40 && dpr > .9) { dpr *= .8; lento = 0; this.medir(); } }
+      if (!quieto) { lento = dt > .036 ? lento + 1 : Math.max(0, lento - 2); if (lento > 40 && dpr > .9) { dpr *= .8; lento = 0; this.medir(); } }
     }
   };
 }
