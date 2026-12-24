@@ -39,6 +39,9 @@ npm run check     # revisa la sintaxis
 | Textos, experiencia, estudios, aptitudes, contacto | `js/contenido.js`; el cargo de la portada, los datos de contacto y los textos de Proyectos están repetidos en `js/mundo.js` (lo pintado en las paredes) y hay que cambiarlos en los dos |
 | Muros: posición, tamaño y dónde se para la cámara | `MUROS` en `js/mundo.js` |
 | Color del nombre y de los títulos | `ROJO` y `NEGRO` en `js/mundo.js` |
+| Hormigón y madera | `texturaHormigon` y `MADERA` en `js/materia.js` |
+| Definición de la imagen | `MARCHA`, `QUIETA` y `nitidez` en `js/post.js` |
+| Cómo se pasa de una sección a otra: gestos, duración, frenada | `js/recorrido.js` |
 | Luz y hora del día | `SOL0`, `SOL1` y el bloque «La hora» en `js/mundo.js` |
 | Hormigón, letras, pintura y olivo | `js/materia.js` |
 | Acabado de la imagen (resplandor, contraste, sombras) | `js/post.js` |

@@ -37,7 +37,7 @@ const li = l => l.map(t => `<li>${t}</li>`).join('');
 export const PLANTILLAS = {
   perfil: () => PERFIL.map(p => `<p>${p}</p>`).join(''),
   resumen: () => `<p>${RESUMEN}</p>`,
-  trabajos: () => TRABAJOS.map((t, i) => `<details class="trabajo" name="trabajo"${i ? '' : ' open'}><summary><span class="fecha">${t.fecha}</span><h3>${t.puesto}<span class="lugar">${t.lugar}</span></h3></summary><ul>${li(t.items)}</ul></details>`).join(''),
+  trabajos: () => TRABAJOS.map(t => `<details class="trabajo" name="trabajo"><summary><span class="fecha">${t.fecha}</span><h3>${t.puesto}<span class="lugar">${t.lugar}</span></h3></summary><ul>${li(t.items)}</ul></details>`).join(''),
   estudios: () => `<ol class="estudios">${ESTUDIOS.map(e => `<li><p class="fecha">${e.fecha}</p><h3>${e.titulo}</h3><p class="lugar">${e.lugar}${e.nota ? `<span>${e.nota}</span>` : ''}</p></li>`).join('')}</ol>`,
   aptitudes: () => `<ul class="aptitudes">${APTITUDES.map(a => `<li><h3>${a.area}</h3><ul>${li(a.items)}</ul></li>`).join('')}</ul>`,
   contacto: () => `<p class="contacto-frase">Estoy abierto a nuevas oportunidades. Escribime y coordinamos una charla.</p>

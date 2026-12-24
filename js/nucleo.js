@@ -22,14 +22,15 @@ export const abrirDemo = id => $(`[data-abrir="ficha-${id}"]`).click();
 export const puntero = { x: 0, y: 0, sx: 0, sy: 0, px: -1, py: -1 };
 addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; puntero.px = e.clientX; puntero.py = e.clientY; puntero.x = e.clientX / innerWidth * 2 - 1; puntero.y = e.clientY / innerHeight * 2 - 1; }, { passive: true });
 
-/** Posición de lectura: 0 en la portada, 1 al llegar a la primera sección, y así. Con decimales entre una y otra. */
-export function lectura(ids = ['inicio', ...SECCIONES.map(s => s[0])], ritmo = 9) {
-  const els = ids.map(i => document.getElementById(i)); let y = scrollY;
+/** Posición de lectura: 0 en la portada, 1 al llegar a la primera sección, y así. Con decimales entre una y otra.
+    Un resorte amortiguado sigue al scroll: arranca y frena sin tirones. `inercia` es lo que tarda en alcanzarlo, en segundos. */
+export function lectura(ids = ['inicio', ...SECCIONES.map(s => s[0])], inercia = .2) {
+  const els = ids.map(i => document.getElementById(i)); let y = scrollY, vel = 0;
   return dt => {
-    y = quieto() ? scrollY : lerp(y, scrollY, 1 - Math.exp(-dt * ritmo)); if (Math.abs(y - scrollY) < .3) y = scrollY;
+    if (quieto()) { y = scrollY; vel = 0; } else { const w = 2 / inercia, x = w * dt, e = 1 / (1 + x + .48 * x * x + .235 * x * x * x), d = y - scrollY, q = (vel + w * d) * dt; vel = (vel - w * q) * e; y = scrollY + (d + q) * e; if (Math.abs(y - scrollY) < .05 && Math.abs(vel) < 1) { y = scrollY; vel = 0; } }
     const tops = els.map(e => e.offsetTop); let i = 0; while (i < tops.length - 1 && y >= tops[i + 1]) i++;
-    const fin = i < tops.length - 1 ? tops[i + 1] : raiz.scrollHeight - innerHeight, largo = Math.max(1, fin - tops[i]);
-    return { i, f: clamp((y - tops[i]) / largo), v: Math.min(tops.length - 1, i + (i < tops.length - 1 ? clamp((y - tops[i]) / largo) : 0)), y };
+    const fin = i < tops.length - 1 ? tops[i + 1] : raiz.scrollHeight - innerHeight, f = clamp((y - tops[i]) / Math.max(1, fin - tops[i]));
+    return { i, f, y, vel };
   };
 }
 
