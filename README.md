@@ -18,7 +18,7 @@ Una sala de hormigón que se camina con el scroll, de la mañana a la puesta de 
 | Carpeta | Sitio |
 | :--- | :--- |
 | raíz | La sala (esta), la principal y la que ven las visitas |
-| `taller/` | Claro y amarillo, con herramientas que funcionan (con números inventados). Falta la versión para celular |
+| `taller/` | Minimalista, una pantalla por sección. La portada tiene un solo objeto 3D, una cinta blanca y azul que gira despacio. Cada trabajo se despliega para ver sus tareas y cada proyecto crece desde una miniatura. Abre en modo oscuro y tiene un botón para pasar a claro |
 
 El botón de abajo a la derecha pasa de una a otra. Se ve al trabajar en la computadora propia; en el sitio publicado, solo si el enlace termina en `?versiones`. Está en `js/versiones.js`.
 
@@ -49,6 +49,18 @@ npm run check     # revisa la sintaxis
 | Menú, plano, entrada y versión para celular | `css/sala.css` |
 | Demos de proyectos | `js/proyectos.js`, `js/edificio.js`, `js/showroom.js` y `css/demos.css` |
 | CV | `assets/CV_Santiago_Abella.pdf`, con el mismo nombre |
+
+## Para actualizar Taller
+
+| Qué | Dónde |
+| :--- | :--- |
+| Textos, experiencia, estudios, aptitudes | `js/contenido.js`, compartido con La sala |
+| Proyectos, teléfono y enlaces | `js/comun.js` |
+| Colores | las variables de `:root` en `taller/taller.css`; las del modo oscuro, en `:root[data-tema=oscuro]` |
+| Portada: forma, colores, luz y giro de la cinta | `taller/portada.js` |
+| Secciones, desplegables y ventanas de proyectos | `taller/taller.js` |
+| Chaná I: cámara en miniatura y abierto | `MINI` y `GRANDE` en `taller/taller.js` |
+| Chaná I: edificio, luces y reflejos | `taller/escena.js` |
 
 ## Detalles
 

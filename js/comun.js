@@ -1,16 +1,14 @@
-/* Contenido, scroll suave, cursor y utilidades. */
+/* Contenido, scroll suave y utilidades de Taller. */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { A, CV } from './contenido.js';
 export { PERFIL, RESUMEN, TRABAJOS, ESTUDIOS, APTITUDES, MAIL } from './contenido.js';
-gsap.registerPlugin(ScrollTrigger, SplitText);
-export { gsap, ScrollTrigger, SplitText };
+gsap.registerPlugin(ScrollTrigger);
+export { gsap, ScrollTrigger };
 
 export const IMG = {
-  retrato: A + 'img/santiago-abella-recorte.webp', escritorio: A + 'img/proyectos/sitio-escritorio.webp', telefono: A + 'img/proyectos/sitio-telefono.webp',
-  chana: A + 'img/chana.jpg', noche: A + 'img/proyectos/chana-noche.jpg', obras: ['cajal', 'haedo', 'italia', 'rodona'].map(n => `${A}img/obras/${n}.webp`)
+  retrato: A + 'img/santiago-abella-recorte.webp', escritorio: A + 'img/proyectos/sitio-escritorio.webp', telefono: A + 'img/proyectos/sitio-telefono.webp'
 };
 export { CV };
 export const LINKEDIN = 'https://www.linkedin.com/in/santiagoabella/', TEL = '+598 94 388 662';
@@ -22,20 +20,9 @@ export const PROYECTOS = [
 ];
 
 export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
-export const tramo = (v, a, b) => clamp((v - a) / (b - a)), suave = (v, a = 0, b = 1) => { const x = tramo(v, a, b); return x * x * (3 - 2 * x); };
+export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const ext = 'target="_blank" rel="noopener noreferrer"';
-
-/** Cursor suavizado, en píxeles y en -1..1. */
-export const cursor = { x: innerWidth * .6, y: innerHeight * .4, sx: innerWidth * .6, sy: innerHeight * .4, nx: 0, ny: 0, vx: 0, vy: 0, dentro: false };
-addEventListener('pointermove', e => { cursor.x = e.clientX; cursor.y = e.clientY; cursor.dentro = true; }, { passive: true });
-document.documentElement.addEventListener('pointerleave', () => { cursor.dentro = false; });
-gsap.ticker.add((_, ms) => {
-  const k = 1 - Math.exp(-Math.min(ms, 50) * .008), ox = cursor.sx, oy = cursor.sy;
-  cursor.sx += (cursor.x - ox) * k; cursor.sy += (cursor.y - oy) * k; cursor.vx = cursor.sx - ox; cursor.vy = cursor.sy - oy;
-  cursor.nx = quieto ? 0 : cursor.sx / innerWidth * 2 - 1; cursor.ny = quieto ? 0 : cursor.sy / innerHeight * 2 - 1;
-});
 
 /** Scroll suave sincronizado con las animaciones, y anclas que viajan hasta su sección. */
 export let lenis = null;
@@ -70,14 +57,4 @@ async function calentar() {
     try { await i.decode(); } catch { /* si una falla, la página sigue igual */ }
     await new Promise(r => setTimeout(r, 40));
   }
-}
-
-/** Botones que se dejan atraer por el cursor. */
-export function imanes(sel = '[data-iman]', f = .28) {
-  if (quieto) return;
-  $$(sel).forEach(b => {
-    const x = gsap.quickTo(b, 'x', { duration: .5, ease: 'power3' }), y = gsap.quickTo(b, 'y', { duration: .5, ease: 'power3' });
-    b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * f); y((e.clientY - r.top - r.height / 2) * f); });
-    b.addEventListener('pointerleave', () => { x(0); y(0); });
-  });
 }
