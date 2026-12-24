@@ -26,8 +26,6 @@ export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a
 export const tramo = (v, a, b) => clamp((v - a) / (b - a)), suave = (v, a = 0, b = 1) => { const x = tramo(v, a, b); return x * x * (3 - 2 * x); };
 export const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const ext = 'target="_blank" rel="noopener noreferrer"';
-/** «Administración integral, gestión de proyectos»: minúscula después de la coma, salvo nombres propios. */
-export const enLinea = l => l.map((x, i) => i && !/^(Python|C#|JavaScript|Three|Astro|Git |Microsoft)/.test(x) ? x[0].toLowerCase() + x.slice(1) : x).join(', ');
 
 /** Cursor suavizado, en píxeles y en -1..1. */
 export const cursor = { x: innerWidth * .6, y: innerHeight * .4, sx: innerWidth * .6, sy: innerHeight * .4, nx: 0, ny: 0, vx: 0, vy: 0, dentro: false };
