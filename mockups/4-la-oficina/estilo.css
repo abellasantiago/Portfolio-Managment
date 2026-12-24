@@ -1,0 +1,25 @@
+/* La oficina: todo pintado del mismo verde. Solo los proyectos, que son reales, tienen color. */
+:root { --letra: 'Gabarito'; --papel: #2f6b53; --tinta: #f2f7ec; --gris: #f2f7eccc; --linea: #f2f7ec3d; --luz: #ffd66b; --sobre-luz: #17382b; --marco: #173a2d; --panel: #1f4a3a; --demo-dia: #b9d6c4; --demo-acento: #ffd66b; --salida: cubic-bezier(.2, .8, .2, 1); --aire: clamp(1.1rem, 3.6vw, 3.4rem); }
+.ficha-proyecto { --papel: #12301f; --gris: #a9c9b7; }
+body { font-size: 1.125rem; }
+.barra { font-weight: 500; } .marca { font-weight: 700; } .marca, .menu { padding: .3rem 1.1rem; border-radius: 12px; background: #143528; } .marca { padding-block: .6rem; } .menu a[aria-current] { color: var(--luz); } .cv { padding: .6rem 1.15rem; border-radius: 12px; background: var(--luz); color: var(--sobre-luz); font-weight: 650; } .cv:hover { background: #fff; }
+.carga p { font-size: 1.5rem; font-weight: 600; }
+section { position: relative; min-height: 165vh; padding-inline: var(--aire); pointer-events: none; } section > * { pointer-events: auto; }
+#inicio { min-height: 135vh; padding-top: calc(50vh - 14.5rem); } #inicio > * { width: max-content; max-width: min(23rem, 100%); }
+h1 { font-size: clamp(4rem, 8.4vw, 8rem); font-weight: 750; letter-spacing: -.045em; line-height: .84; max-width: none !important; margin-left: -.05em; }
+.cargo { margin-top: 1.8rem; font-size: 1.6rem; font-weight: 600; line-height: 1.1; letter-spacing: -.01em; } #inicio > div { margin-top: .9rem; } .ayuda { margin-top: 1.8rem; color: var(--luz); }
+.hoja { position: sticky; top: 0; min-height: 100vh; width: min(34rem, 42vw); display: flex; flex-direction: column; justify-content: center; gap: 1.5rem; padding: 5.2rem 2.2rem 2.2rem; }
+.hoja::before { content: ''; position: absolute; inset: 4.6rem 0 1.4rem; z-index: -1; border-radius: 26px; background: #143528; } .hoja { isolation: isolate; margin-left: calc(var(--aire) * -.45); } #proyectos .hoja { width: min(29rem, 40vw); gap: 1.1rem; }
+h2 { font-size: clamp(2.8rem, 4.9vw, 4.7rem); font-weight: 750; letter-spacing: -.045em; line-height: .9; }
+#perfil p { font-size: 1.4rem; line-height: 1.38; } #perfil p + p { margin-top: 1em; }
+.fecha { color: var(--luz); font-weight: 600; } .lugar { color: var(--gris); }
+.trabajo summary { display: grid; gap: .1rem; padding: .75rem 0; } .trabajo h3 { font-size: 1.45rem; font-weight: 650; letter-spacing: -.015em; line-height: 1.1; } .trabajo .lugar { margin-top: .25rem; font-size: 1.0625rem; font-weight: 400; letter-spacing: 0; line-height: 1.3; } .trabajo ul { display: grid; gap: .45rem; padding: .2rem 0 1rem; } .trabajo summary:hover h3 { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+#proyectos .proyectos { grid-template-columns: 1fr; gap: 1.3rem; } #proyectos .marco { aspect-ratio: 2.05; border-radius: 16px; } .proyecto h3 { font-weight: 650; } .proyecto h3 button::after { border-radius: 16px !important; } .proyecto-pie { padding-top: .7rem !important; } .proyecto p { font-size: 1rem; line-height: 1.35; } #proyectos .marco { aspect-ratio: 2.3; } .mas { width: 2.4rem; height: 2.4rem; }
+.estudios { display: grid; gap: 1.6rem; } .estudios h3 { font-size: 1.6rem; font-weight: 650; letter-spacing: -.02em; line-height: 1.1; margin-block: .1rem .3rem; }
+.cajon { border: 0; background: none; padding: .45rem 0; display: block; width: 100%; text-align: left; font-size: 1.75rem; font-weight: 650; letter-spacing: -.02em; line-height: 1.1; } .cajon:hover, .cajon[aria-expanded='true'] { color: var(--luz); } .cajon + ul { display: grid; grid-template-rows: 0fr; overflow: hidden; } .dentro { display: flex; flex-wrap: wrap; gap: .1rem 1.3rem; overflow: hidden; height: 0; transition: height .4s var(--salida); } .dentro li { padding-bottom: .25rem; }
+.contacto-frase { font-size: 1.5rem; line-height: 1.25; } .mail { font-size: clamp(1.3rem, 2.65vw, 2.35rem); font-weight: 700; letter-spacing: -.035em; color: var(--luz); text-underline-offset: .15em; text-decoration-thickness: 2px; } .contacto-datos { display: grid; gap: .7rem; } .contacto-datos dt { color: var(--gris); font-size: 1rem; } .contacto-datos dd { font-size: 1.25rem; font-weight: 600; }
+.rotulos { position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .6s; } .listo .rotulos { opacity: 1; }
+.rotulo { position: absolute; left: 0; top: 0; padding: .45rem .85rem; border: 0; border-radius: 10px; background: #f2f7ec; color: #17382b; font-weight: 650; font-size: 1.0625rem; line-height: 1; white-space: nowrap; pointer-events: auto; } .rotulo:hover, .rotulo.sobre { background: var(--luz); }
+.apuntando { cursor: pointer; }
+@media (max-width: 859px) { .hoja, #proyectos .hoja { width: 100%; justify-content: flex-end; padding-bottom: 5rem; gap: 1rem; } #inicio { padding-top: calc(100svh - 21rem); } .rotulo { display: none; } .hoja { min-height: 0; margin: 45vh 0 0; position: relative; padding: 1.5rem; } .hoja::before { inset: 0; } }
+@media (max-width: 859px) { .ayuda { display: none; } }

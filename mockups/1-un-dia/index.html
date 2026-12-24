@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es-UY" data-tono="claro">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex"><title>Propuesta 1, Un día · Santiago Abella</title>
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../comun/base.css"><link rel="stylesheet" href="../comun/demos.css"><link rel="stylesheet" href="estilo.css">
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head>
+<body>
+  <header class="barra" data-barra></header>
+  <canvas class="mundo" aria-hidden="true"></canvas>
+  <div class="carga" role="status"><p>Amanece en Montevideo</p></div>
+  <main>
+    <section id="inicio"><h1 class="nombre">Santiago Abella</h1>
+      <div class="portada"><p class="cargo">Licenciado en Dirección de&nbsp;Empresas</p><div data-c="resumen"></div></div></section>
+    <section id="perfil"><div class="bloque izq"><h2>Perfil</h2><div data-c="perfil"></div></div></section>
+    <section id="experiencia"><div class="bloque der"><h2>Experiencia</h2><div data-c="trabajos"></div></div></section>
+    <section id="proyectos"><div class="ancho"><h2>Proyectos</h2><div data-c="tarjetas"></div></div></section>
+    <section id="educacion"><div class="bloque izq"><h2>Educación</h2><div data-c="estudios"></div></div></section>
+    <section id="aptitudes"><div class="fijo"><h2>Aptitudes</h2><div class="niveles" data-niveles></div></div></section>
+    <section id="contacto"><div class="bloque centro"><h2 class="oculto">Contacto</h2><div data-c="contacto"></div></div></section>
+  </main>
+  <script type="module" src="mundo.js"></script>
+</body>
+</html>
