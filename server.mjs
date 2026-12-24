@@ -13,7 +13,10 @@ const server = createServer(async (req, res) => {
     if (pathname.split('/').some(segment => segment.startsWith('.'))) { res.writeHead(403); res.end('Forbidden'); return; }
     let path = resolve(root, `.${pathname}`);
     if (path !== root && !path.startsWith(root + sep)) { res.writeHead(403); res.end('Forbidden'); return; }
-    if ((await stat(path)).isDirectory()) path = resolve(path, 'index.html');
+    if ((await stat(path)).isDirectory()) {
+      if (!pathname.endsWith('/')) { res.writeHead(301, { Location: `/${path.slice(root.length + 1).split(sep).map(encodeURIComponent).join('/')}/${url.search}` }); res.end(); return; }
+      path = resolve(path, 'index.html');
+    }
     const data = await readFile(path);
     res.writeHead(200, { 'Content-Type': types[extname(path)] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
     res.end(req.method === 'HEAD' ? undefined : data);

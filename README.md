@@ -13,23 +13,33 @@ Una sala de hormigón que se camina con el scroll, de la mañana a la puesta de 
 | **Showroom 3D de Chaná I** | El edificio se gira, se abre por nivel, se ve de noche y muestra la ficha de cada unidad. Un botón lleva al showroom completo, publicado como artifact. |
 | **Sitio web de Estudio 21** | Un monitor y un teléfono recorren el sitio con el scroll. Un botón lleva al sitio publicado. |
 
-## Las dos versiones
+## Las cuatro versiones
 
-| Rama | Sitio |
+Están las cuatro en `main`, cada una en su carpeta, para compararlas hasta elegir una.
+
+| Carpeta | Sitio |
 | :--- | :--- |
-| `main` | La sala (esta), la que está publicada |
-| `portfolio-oscuro` | Oscuro, con piezas de metal que recorren la página |
+| raíz | La sala (esta), la que ven las visitas |
+| `oscuro/` | Oscuro, con piezas de metal que recorren la página |
+| `punto/` | Azul noche, con figuras de puntos |
+| `taller/` | Claro y amarillo, con herramientas que funcionan (con números inventados). Falta la versión para celular |
+
+El botón «Versión», abajo a la derecha, pasa de una a otra. Se ve al trabajar en la computadora propia; en el sitio publicado, solo si el enlace termina en `?versiones`. Está en `js/versiones.js`.
+
+Comparten `assets/` y los textos de `js/contenido.js`, menos Oscuro, que tiene los suyos en `oscuro/index.html`. `js/comun.js` (proyectos, teléfono y enlaces) es de Punto y Taller; `js/edificio.js`, `js/modelo.js`, `js/proyectos.js` y `js/showroom.js` también los usan otras versiones además de La sala.
+
+Para quedarse con una: pasarla a la raíz y borrar las otras carpetas, `js/versiones.js` y su línea en `index.html`.
 
 ## Ejecutar
 
 Hace falta Node.js. No hay dependencias que instalar ni compilación.
 
 ```bash
-npm run dev       # este sitio, en http://localhost:4321
+npm run dev       # las cuatro versiones, en http://localhost:4321
 npm run check     # revisa la sintaxis
 ```
 
-## Para actualizar
+## Para actualizar La sala
 
 | Qué | Dónde |
 | :--- | :--- |

@@ -7,6 +7,6 @@
   "scripts": {
     "dev": "node server.mjs",
     "start": "node server.mjs",
-    "check": "for f in js/*.js *.mjs; do node --check $f || exit 1; done"
+    "check": "for f in js/*.js oscuro/js/*.js punto/*.js taller/*.js *.mjs; do node --check $f || exit 1; done"
   }
 }

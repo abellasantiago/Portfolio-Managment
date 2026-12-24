@@ -1,4 +1,6 @@
 /* El contenido real del portfolio, una sola vez, para la sala y las demos. */
+/** Carpeta assets, válida desde cualquier versión del sitio. */
+export const A = new URL('../assets/', import.meta.url).href;
 export const PERFIL = [
   'Soy Licenciado en Dirección de Empresas. Trabajo en la administración de Estudio\u00a021, y me encargo de hacer la facturación de un laboratorio de anatomía patológica.',
   'También estudié desarrollo de software, y lo aplico en mi trabajo de todos los días.'
@@ -47,8 +49,8 @@ export const PLANTILLAS = {
     <article class="proyecto" id="chana" data-proyecto><div class="marco"><div class="demo demo-chana" data-demo><canvas aria-hidden="true" data-edificio></canvas></div></div>
       <div class="proyecto-pie"><div><h3><button type="button" aria-haspopup="dialog" data-abrir="ficha-chana">Showroom 3D de Chaná I</button></h3><p>Un recorrido 3D para vender un edificio antes de construirlo.</p></div><span class="mas" aria-hidden="true"></span></div></article>
     <article class="proyecto" id="sitio" data-proyecto><div class="marco"><div class="demo demo-sitio" data-demo><div class="mesa">
-        <div class="monitor"><span><img src="assets/img/proyectos/sitio-escritorio.webp" width="1360" height="4023" alt="" loading="lazy"></span></div>
-        <div class="telefono"><span><img src="assets/img/proyectos/sitio-telefono.webp" width="640" height="5225" alt="" loading="lazy"></span></div></div></div></div>
+        <div class="monitor"><span><img src="${A}img/proyectos/sitio-escritorio.webp" width="1360" height="4023" alt="" loading="lazy"></span></div>
+        <div class="telefono"><span><img src="${A}img/proyectos/sitio-telefono.webp" width="640" height="5225" alt="" loading="lazy"></span></div></div></div></div>
       <div class="proyecto-pie"><div><h3><button type="button" aria-haspopup="dialog" data-abrir="ficha-sitio">Sitio web de Estudio 21</button></h3><p>El sitio del estudio, rehecho para publicar de forma simple.</p></div><span class="mas" aria-hidden="true"></span></div></article></div>`
 };
 export const FICHAS = `
@@ -65,5 +67,5 @@ export const FICHAS = `
     <ul><li>Pasé el sitio de WordPress a páginas estáticas, más rápidas y fáciles de mantener.</li><li>Publiqué 10 obras, cada una con ficha, galería y mapa de situación.</li><li>Cada cambio pasa por 57 pruebas automáticas y se publica solo.</li></ul><p class="tecnica">Hecho con Astro, TypeScript y GitHub Actions.</p>
     <div class="acciones"><a class="boton" href="https://abellasantiago.github.io/Estudio-21/" target="_blank" rel="noopener noreferrer">Navegar el sitio</a></div></div>
     <div class="escenario" data-lugar><p class="pista">Desplazá para recorrer el sitio.</p></div></div></div></dialog>`;
-export const CV = 'assets/CV_Santiago_Abella.pdf';
+export const CV = A + 'CV_Santiago_Abella.pdf';
 export const MARCA = 'M17.96 17.7L16.66 17.77L15.46 17.92L14.11 18.22L13.39 18.44L12.21 18.94L11.41 19.39L10.76 19.84L9.91 20.62L9.55 21.02L9.22 21.48L8.95 21.9L8.70 22.38L8.45 22.98L8.18 23.93L8.05 24.68L7.99 25.75L8.03 26.65L8.13 27.35L8.23 27.8L8.45 28.5L8.73 29.1L9.10 29.7L9.45 30.15L9.81 30.53L10.36 31.01L11.01 31.46L11.71 31.85L12.91 32.38L13.79 32.68L14.73 32.96L16.26 33.31L19.34 33.87L20.84 34.22L21.86 34.57L22.39 34.82L22.79 35.07L23.17 35.4L23.47 35.77L23.72 36.3L23.84 36.8L23.90 37.38L23.87 38.17L23.74 38.75L23.54 39.25L23.39 39.5L23.12 39.85L22.64 40.28L21.96 40.68L21.11 40.98L20.11 41.18L18.98 41.28L17.84 41.26L16.76 41.14L16.39 41.06L15.68 40.85L15.01 40.55L14.36 40.13L13.75 39.55L13.38 39L13.03 38.23L12.85 37.58L12.73 36.52L7.41 36.52L7.43 37.27L7.58 38.38L7.88 39.48L8.12 40.1L8.38 40.63L8.95 41.55L9.53 42.25L10.11 42.81L10.71 43.28L11.54 43.81L12.39 44.24L13.26 44.58L14.09 44.83L15.11 45.06L16.16 45.21L17.23 45.29L18.43 45.33L19.91 45.28L21.18 45.16L22.36 44.96L23.51 44.66L24.48 44.31L25.34 43.91L26.14 43.43L26.86 42.88L27.47 42.3L27.97 41.7L28.44 40.95L28.87 40.05L29.17 39.05L29.29 38.35L29.36 37.27L29.32 36.15L29.19 35.23L29.04 34.55L28.75 33.7L28.34 32.92L27.79 32.15L27.18 31.52L26.51 31L25.76 30.55L25.04 30.19L24.36 29.92L23.51 29.65L21.76 29.22L17.79 28.48L16.51 28.18L15.68 27.94L15.06 27.68L14.56 27.41L14.16 27.09L13.98 26.9L13.78 26.6L13.60 26.23L13.50 25.88L13.43 25.35L13.43 24.82L13.50 24.27L13.58 24L13.73 23.63L13.97 23.23L14.29 22.88L14.66 22.56L15.11 22.29L15.43 22.14L15.84 21.99L16.41 21.84L17.54 21.69L18.79 21.69L19.86 21.84L20.43 21.99L20.91 22.17L21.23 22.32L21.68 22.59L22.11 22.94L22.31 23.15L22.52 23.4L22.81 23.88L22.99 24.3L23.09 24.63L23.17 25L23.23 25.65L28.53 25.65L28.47 24.7L28.35 23.95L28.09 23.07L27.82 22.43L27.54 21.9L26.97 21.07L26.61 20.66L26.20 20.25L25.68 19.82L24.84 19.24L24.34 18.96L23.29 18.49L22.54 18.24L21.89 18.07L20.66 17.84L19.29 17.72Z';
