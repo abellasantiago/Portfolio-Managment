@@ -4,10 +4,10 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { TTFLoader } from 'three/addons/loaders/TTFLoader.js';
 import { Font } from 'three/addons/loaders/FontLoader.js';
-import { crearChana, ORDEN } from '../comun/chana.js';
-import { crearPost } from '../comun/post.js';
-import { PERFIL, RESUMEN, TRABAJOS, ESTUDIOS, APTITUDES, MAIL } from '../comun/contenido.js';
-import { $, $$, clamp, lerp, suave, quieto, chico, raiz, puntero, lectura, marcar, bucle, listo, fallo, abrirDemo, SECCIONES } from '../comun/nucleo.js';
+import { crearChana, ORDEN } from './chana.js';
+import { crearPost } from './post.js';
+import { PERFIL, RESUMEN, TRABAJOS, ESTUDIOS, APTITUDES, MAIL } from './contenido.js';
+import { $, $$, clamp, lerp, suave, quieto, chico, raiz, puntero, lectura, marcar, bucle, listo, fallo, abrirDemo, SECCIONES } from './nucleo.js';
 import { RUIDO, ambientar, texturaHormigon, letras, unir, pintura, olivo } from './materia.js';
 
 const NEGRO = '#1c1916', ROJO = '#c8391a', V = (...a) => new THREE.Vector3(...a);
@@ -88,7 +88,7 @@ async function crear() {
   const rojoM = lisoM(ROJO, { roughness: .55 }), negroM = lisoM(NEGRO, { roughness: .6 }), blancoM = lisoM('#f7f1e8', { roughness: .7 }), nombre = new THREE.Group(), secos = MUROS.map(() => []), relieves = MUROS.map(() => []);
   if (!chico) {
     caja(9.6, .3, 1.5, 0, .15, .75, claro); const l = letras(fuente, 'Santiago Abella', 1.17, .2, -.035, .008), esc = 8.5 / l.ancho; l.partes.forEach(({ g, x }) => { const e = new THREE.Mesh(g, rojoM); e.castShadow = e.receiveShadow = true; e.position.set(x * esc - 4.25, .305, 1.42); e.scale.setScalar(esc); nombre.add(e); }); scene.add(nombre);
-    const foto = await new THREE.TextureLoader().loadAsync('../../assets/img/santiago-abella-recorte.webp'); foto.colorSpace = THREE.SRGBColorSpace; foto.anisotropy = 8;
+    const foto = await new THREE.TextureLoader().loadAsync('assets/img/santiago-abella-recorte.webp'); foto.colorSpace = THREE.SRGBColorSpace; foto.anisotropy = 8;
     const retrato = new THREE.Mesh(new THREE.PlaneGeometry(2.95, 4.097), ambientar(new THREE.MeshStandardMaterial({ map: foto, alphaTest: .42, alphaToCoverage: true, side: THREE.DoubleSide, roughness: .9, envMapIntensity: .3 }), { clave: 'retrato', color: 'float gr = dot(diffuseColor.rgb, vec3(.3, .59, .11)); diffuseColor.rgb = mix(vec3(gr), vec3(gr) * vec3(1.06, .99, .9), .8) * 1.12;' })); retrato.position.set(0, .3 + 2.04, .82); retrato.castShadow = retrato.receiveShadow = true; scene.add(retrato);
   }
   progreso(.35);
@@ -127,7 +127,7 @@ async function crear() {
   /* Proyectos: la maqueta sobre su base y una pantalla con el sitio recorriéndose */
   const mz = MUROS[3].z; const BX = -3.35, BZ = mz + 2.7; caja(3.3, 1.02, 1.95, BX, .51, BZ, claro);
   chana = await crearChana({ avance: v => progreso(.4 + v * .5) }); maqueta.add(chana.grupo); chana.grupo.scale.setScalar(.09); maqueta.position.set(BX, 1.025, BZ); scene.add(maqueta);
-  web = await new THREE.TextureLoader().loadAsync('../../assets/img/proyectos/sitio-escritorio.webp'); web.colorSpace = THREE.SRGBColorSpace; web.anisotropy = 12; const pw = 3.9, ph = 2.34; vis = (ph / pw) * (1360 / 4023); web.repeat.set(1, vis);
+  web = await new THREE.TextureLoader().loadAsync('assets/img/proyectos/sitio-escritorio.webp'); web.colorSpace = THREE.SRGBColorSpace; web.anisotropy = 12; const pw = 3.9, ph = 2.34; vis = (ph / pw) * (1360 / 4023); web.repeat.set(1, vis);
   const PX = 1.35, PY = 2.62, marco = new THREE.Mesh(new THREE.BoxGeometry(pw + .08, ph + .08, .1), lisoM('#14110f', { roughness: .35 })); marco.position.set(PX, PY, mz + .07); marco.castShadow = true; const pantalla = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshBasicMaterial({ map: web })); pantalla.position.set(PX, PY, mz + .125); scene.add(marco, pantalla);
   if (!chico) {
     titulo(3, 'Proyectos', .62, 4.62, 1.18, blancoM, .1);

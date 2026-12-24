@@ -37,11 +37,11 @@
       ['4-la-oficina', 'La oficina', 'Una oficina en miniatura pintada de un solo verde. Cada objeto es una sección: los cajones son Aptitudes, los biblioratos son Experiencia y los diplomas, Educación.', 'La más lúdica. Se recorre con el scroll o tocando los objetos.', 'ULTRAGRID', 'https://tympanus.net/codrops/2026/09/30/ultragrid-portfolio/', ['Proyectos, en el escritorio', 'Aptitudes, en los cajones']],
       ['5-orbita', 'Órbita', 'Tu retrato en el centro y las obras girando alrededor. Podés arrastrarlas. Después, cada sección es una lámina que se apoya sobre la anterior.', 'La más directa y la más liviana. Tu foto es la protagonista.', '6G Studio', 'https://tympanus.net/codrops/2026/12/04/6g-studio-portfolio/', ['Proyectos', 'Experiencia']]
     ];
-    document.querySelector('#lista').innerHTML = P.map(([id, n, que, para, ref, url, [a, b]]) => `<li class="propuesta"><div class="fotos">
-      <a href="${id}/"><img src="capturas/${id}-a.jpg" width="1280" height="800" alt="Portada de la propuesta ${n}"></a>
-      <a href="${id}/"><img src="capturas/${id}-b.jpg" width="1280" height="800" loading="lazy" alt="${a}"></a>
-      <a href="${id}/"><img src="capturas/${id}-c.jpg" width="1280" height="800" loading="lazy" alt="${b}"></a></div>
-      <div class="datos"><div><h2>${n}</h2><p>${que}</p><a class="abrir" href="${id}/">Abrir ${n}</a></div><div><p>${para}</p><p class="ref">Referencia: <a href="${url}" target="_blank" rel="noopener">${ref}</a></p></div></div></li>`).join('');
+    document.querySelector('#lista').innerHTML = P.map(([id, n, que, para, ref, url, [a, b]]) => [id, n, que, para, ref, url, [a, b], id === 'sala' ? '../' : `${id}/`]).map(([id, n, que, para, ref, url, [a, b], dir]) => `<li class="propuesta"><div class="fotos">
+      <a href="${dir}"><img src="capturas/${id}-a.jpg" width="1280" height="800" alt="Portada de la propuesta ${n}"></a>
+      <a href="${dir}"><img src="capturas/${id}-b.jpg" width="1280" height="800" loading="lazy" alt="${a}"></a>
+      <a href="${dir}"><img src="capturas/${id}-c.jpg" width="1280" height="800" loading="lazy" alt="${b}"></a></div>
+      <div class="datos"><div><h2>${n}</h2><p>${que}</p><a class="abrir" href="${dir}">Abrir ${n}</a></div><div><p>${para}</p><p class="ref">Referencia: <a href="${url}" target="_blank" rel="noopener">${ref}</a></p></div></div></li>`).join('');
   </script>
 </body>
 </html>

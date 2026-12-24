@@ -10,7 +10,9 @@ import { cargarModelo } from './modelo.js';
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = t => 1 - Math.pow(1 - clamp(t), 3);
-const DIA = new THREE.Color(0xc6d0d6), NOCHE = new THREE.Color(0x1a242d), ACENTO = 0xe0a05a;
+/* En los mockups, los fondos y el acento salen del CSS de cada propuesta */
+const css = (v, d) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || d;
+const DIA = new THREE.Color(css('--demo-dia', '#c6d0d6')), NOCHE = new THREE.Color(css('--marco', '#1a242d')), ACENTO = css('--demo-acento', '#e0a05a');
 const ORDEN = ['PB', 'N1', 'N2', 'N3', 'AZ'];
 
 /** Volúmenes simples a partir de contornos: las unidades que se tocan. */

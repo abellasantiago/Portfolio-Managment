@@ -69,6 +69,13 @@
 .llave span::before { content: ''; display: block; width: calc(1.45rem - 6px); height: calc(1.45rem - 6px); border-radius: 50%; background: #fff; transition: transform .3s var(--salida); }
 .llave[aria-checked='true'] span { background: var(--luz); }
 .llave[aria-checked='true'] span::before { transform: translateX(1.05rem); }
+.segmentos { display: flex; border: 1px solid var(--linea); border-radius: 12px; overflow: hidden; background: none; }
+.segmentos button { flex: 1; min-height: 2.6rem; padding: .3rem .8rem; border: 0; border-left: 1px solid var(--linea); background: none; font-size: .9375rem; font-weight: 500; transition: background-color .2s, color .2s; }
+.segmentos button:first-child { border-left: 0; }
+.segmentos button:hover { background: #ffffff14; }
+.segmentos button[aria-pressed='true'] { background: var(--luz); color: var(--sobre-luz); }
+.segmentos button:focus-visible { outline-offset: -3px; }
+.segmentos button[aria-pressed='true']:focus-visible { outline-color: var(--sobre-luz); }
 .unidades { display: grid; grid-template-columns: repeat(5, 1fr); gap: .35rem; margin-top: .75rem; }
 .unidades[hidden] { display: none; }
 .unidades button { min-height: 2.3rem; border: 1px solid var(--linea); border-radius: 10px; background: none; font-size: .9375rem; font-weight: 500; transition: border-color .2s, background-color .2s; }

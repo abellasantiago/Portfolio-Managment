@@ -17,6 +17,7 @@ export function proyectos({ quieto, chico, debug, alAbrir, alCerrar }) {
     if (quieto() || !document.startViewTransition) { cambio(); return; }
     nodoAntes.style.viewTransitionName = 'proyecto';
     const t = document.startViewTransition(() => { nodoAntes.style.viewTransitionName = ''; cambio(); nodoDespues.style.viewTransitionName = 'proyecto'; });
+    for (const p of [t.ready, t.updateCallbackDone]) p.catch(() => {});
     try { await t.finished; } catch { /* se interrumpió: el cambio ya está hecho */ } nodoDespues.style.viewTransitionName = '';
   };
   const acomodar = () => { if (!edificio) return; edificio.enTarjeta(abierta !== chana); edificio.medir(); if (abierta === chana && alta()) edificio.franja(56, control.offsetTop - 34); edificio.cuadro(.016, true, true); };

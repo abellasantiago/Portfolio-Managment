@@ -1,7 +1,7 @@
 /* Materia de la sala: hormigón, letras en volumen, pintura sobre el muro y un olivo. */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { lerp } from '../comun/nucleo.js';
+import { lerp } from './nucleo.js';
 
 export const azar = semilla => { let s = semilla * 9301 + 7; return () => (s = (s * 9301 + 49297) % 233280) / 233280; };
 export const RUIDO = `float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
