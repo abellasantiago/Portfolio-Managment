@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es-UY">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Santiago Abella, Licenciado en Dirección de Empresas</title>
+  <meta name="description" content="Currículum y proyectos de Santiago Abella, Licenciado en Dirección de Empresas en Montevideo. Administración, control financiero y gestión de proyectos, con formación en programación.">
+  <meta name="theme-color" content="#d9d4cb">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Santiago Abella, Licenciado en Dirección de Empresas">
+  <meta property="og:description" content="Administración, control financiero y gestión de proyectos, con formación en programación.">
+  <meta property="og:url" content="https://abellasantiago.github.io/Portfolio-Managment/sala/">
+  <meta property="og:site_name" content="Santiago Abella">
+  <meta property="og:image" content="https://abellasantiago.github.io/Portfolio-Managment/assets/img/portada-sala.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Santiago Abella, Licenciado en Dirección de Empresas, en una sala de hormigón con su nombre en letras rojas">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:locale" content="es_UY">
+  <link rel="canonical" href="https://abellasantiago.github.io/Portfolio-Managment/">
+  <link rel="icon" href="../assets/favicon.svg?v=14" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/icono-180.png?v=14">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/base.css"><link rel="stylesheet" href="../css/demos.css"><link rel="stylesheet" href="../css/sala.css">
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Santiago Abella","jobTitle":"Responsable de Administración y Gestión de Obras","worksFor":{"@type":"Organization","name":"Estudio 21"},"email":"santiagoabella.f@gmail.com","telephone":"+59894388662","address":{"@type":"PostalAddress","addressLocality":"Montevideo","addressCountry":"UY"},"alumniOf":"Universidad Católica del Uruguay","sameAs":["https://www.linkedin.com/in/santiagoabella/"],"knowsLanguage":["Español","Inglés"],"knowsAbout":["Administración","Control financiero","Gestión de proyectos","Microsoft Excel","Python","C#","JavaScript"]}</script>
+</head>
+<body>
+  <header class="barra" data-barra></header>
+  <canvas class="mundo" aria-hidden="true"></canvas>
+  <nav class="plano-sala" data-plano aria-label="Plano de la sala"></nav>
+  <p class="cursor" data-cursor aria-hidden="true"></p>
+  <div class="carga" role="status"><p>Santiago Abella<span><i data-avance></i></span></p></div>
+  <main>
+    <!-- Cada tramo es un muro. El texto se monta en 3D sobre la pared que le toca. -->
+    <section id="inicio"><div class="muro portada"><img src="../assets/img/santiago-abella-recorte.webp" width="540" height="750" alt="Santiago Abella"><h1>Santiago Abella</h1><p class="cargo">Licenciado en Dirección de Empresas</p><div data-c="resumen"></div></div></section>
+    <section id="perfil"><div class="muro"><h2>Perfil</h2><div class="cuerpo" data-c="perfil"></div></div></section>
+    <section id="experiencia"><div class="muro"><h2>Experiencia</h2><div class="cuerpo" data-c="trabajos"></div></div></section>
+    <section id="proyectos"><div class="muro"><h2>Proyectos</h2><div class="cartelas">
+      <button type="button" data-ir="sitio"><strong>Sitio web de Estudio 21</strong><span>El sitio del estudio, rehecho para publicar de forma simple.</span><em>Abrir la demo</em></button></div></div></section>
+    <section id="educacion"><div class="muro"><h2>Educación</h2><div class="cuerpo" data-c="estudios"></div></div></section>
+    <section id="aptitudes"><div class="muro"><h2>Aptitudes</h2><div class="cuerpo" data-c="aptitudes"></div></div></section>
+    <section id="contacto"><div class="muro"><h2 class="oculto">Contacto</h2><div class="cuerpo" data-c="contacto"></div></div></section>
+  </main>
+  <div class="placa cartelas"><button type="button" data-ir="chana"><strong>Showroom 3D de Chaná I</strong><span>Un recorrido 3D para vender un edificio antes de construirlo.</span><em>Abrir la demo</em></button></div>
+  <div class="deposito" data-c="tarjetas"></div>
+  <script type="module" src="../js/mundo.js"></script>
+<script type="module" src="../js/versiones.js"></script>
+</body>
+</html>

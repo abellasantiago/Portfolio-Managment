@@ -6,19 +6,21 @@ Portfolio personal con estructura de currículum: perfil, experiencia, proyectos
 
 ## La idea
 
-Una sala de hormigón que se camina con el scroll, de la mañana a la puesta de sol. El nombre y los títulos tienen volumen, los textos están pintados en las paredes y los proyectos esperan en un patio con un olivo y un espejo de agua. Al tocarlos se abre la demo.
+Un portfolio minimalista, una pantalla por sección. La portada tiene un solo objeto 3D, una cinta blanca y azul que gira despacio. Cada trabajo se despliega para ver sus tareas y cada proyecto crece desde una miniatura. Abre en modo oscuro y tiene un botón para pasar a claro.
 
 | Proyecto | Al agrandarlo |
 | :--- | :--- |
-| **Showroom 3D de Chaná I** | El edificio se gira, se abre por nivel, se ve de noche y muestra la ficha de cada unidad. Un botón lleva al showroom completo, publicado como artifact. |
-| **Sitio web de Estudio 21** | Un monitor y un teléfono recorren el sitio con el scroll. Un botón lleva al sitio publicado. |
+| **Showroom 3D de Chaná I** | El edificio se gira y se abre por piso; en modo oscuro se ve de noche. Un botón lleva al showroom completo, publicado como artifact. |
+| **Sitio web de Estudio 21** | El sitio se recorre en computadora y en teléfono. Un botón lleva al sitio publicado. |
 
 ## Las dos versiones
 
-| Carpeta | Sitio |
+| Dirección | Sitio |
 | :--- | :--- |
-| raíz | La sala (esta), la principal y la que ven las visitas |
-| `taller/` | Minimalista, una pantalla por sección. La portada tiene un solo objeto 3D, una cinta blanca y azul que gira despacio. Cada trabajo se despliega para ver sus tareas y cada proyecto crece desde una miniatura. Abre en modo oscuro y tiene un botón para pasar a claro |
+| raíz | Taller (esta), la principal y la que ven las visitas. La página es `index.html`; el código y los estilos, `taller/` |
+| `sala/` | La sala, la secundaria: una sala de hormigón en 3D que se camina con el scroll. La página es `sala/index.html`; el código y los estilos, `js/` y `css/` |
+
+`taller/index.html` solo redirige a la raíz, para los enlaces que ya se compartieron.
 
 El botón de abajo a la derecha pasa de una a otra. Se ve al trabajar en la computadora propia; en el sitio publicado, solo si el enlace termina en `?versiones`. Está en `js/versiones.js`.
 
@@ -32,6 +34,18 @@ Hace falta Node.js. No hay dependencias que instalar ni compilación.
 npm run dev       # las dos versiones, en http://localhost:4321
 npm run check     # revisa la sintaxis
 ```
+
+## Para actualizar Taller
+
+| Qué | Dónde |
+| :--- | :--- |
+| Textos, experiencia, estudios, aptitudes | `js/contenido.js`, compartido con La sala |
+| Proyectos, teléfono y enlaces | `js/comun.js` |
+| Colores | las variables de `:root` en `taller/taller.css`; las del modo oscuro, en `:root[data-tema=oscuro]` |
+| Portada: forma, colores, luz y giro de la cinta | `taller/portada.js` |
+| Secciones, desplegables y ventanas de proyectos | `taller/taller.js` |
+| Chaná I: cámara en miniatura y abierto | `MINI` y `GRANDE` en `taller/taller.js` |
+| Chaná I: edificio, luces y reflejos | `taller/escena.js` |
 
 ## Para actualizar La sala
 
@@ -50,21 +64,9 @@ npm run check     # revisa la sintaxis
 | Demos de proyectos | `js/proyectos.js`, `js/edificio.js`, `js/showroom.js` y `css/demos.css` |
 | CV | `assets/CV_Santiago_Abella.pdf`, con el mismo nombre |
 
-## Para actualizar Taller
-
-| Qué | Dónde |
-| :--- | :--- |
-| Textos, experiencia, estudios, aptitudes | `js/contenido.js`, compartido con La sala |
-| Proyectos, teléfono y enlaces | `js/comun.js` |
-| Colores | las variables de `:root` en `taller/taller.css`; las del modo oscuro, en `:root[data-tema=oscuro]` |
-| Portada: forma, colores, luz y giro de la cinta | `taller/portada.js` |
-| Secciones, desplegables y ventanas de proyectos | `taller/taller.js` |
-| Chaná I: cámara en miniatura y abierto | `MINI` y `GRANDE` en `taller/taller.js` |
-| Chaná I: edificio, luces y reflejos | `taller/escena.js` |
-
 ## Detalles
 
-- Three.js se carga desde jsDelivr y la tipografía, Archivo, de Google Fonts y jsDelivr: hace falta internet.
+- Three.js se carga desde jsDelivr y las tipografías, Instrument Sans y Archivo, de Google Fonts y jsDelivr: hace falta internet.
 - Si el equipo no llega a 60 cuadros por segundo, baja sola la resolución.
-- En el celular los textos van en paneles sobre la sala. Respeta «reducir movimiento».
+- En el celular, los textos de La sala van en paneles. Las dos versiones respetan «reducir movimiento».
 - La geometría de Chaná I sale de los planos del proyecto.
