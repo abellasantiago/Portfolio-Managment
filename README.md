@@ -6,12 +6,12 @@ Portfolio personal con estructura de currículum: perfil, experiencia, proyectos
 
 ## La idea
 
-Un portfolio minimalista, una pantalla por sección. La portada tiene un solo objeto 3D, una cinta blanca y azul que gira despacio. Cada trabajo se despliega para ver sus tareas y cada proyecto crece desde una miniatura. Abre en modo oscuro y tiene un botón para pasar a claro.
+Un portfolio minimalista, una pantalla por sección. Detrás de toda la página corre un haz de hilos 3D, siempre el mismo, que cambia de forma en cada sección: una cinta alrededor de la foto, un nudo, ondas, un renglón por área de aptitudes y un lazo infinito. Se abren cerca del cursor y quedan vibrando, y un click manda una onda. Las aptitudes flotan sobre los hilos y se mueven con ellos. Cada trabajo se despliega para ver sus tareas y cada proyecto crece desde una miniatura. El fondo es una pared de hormigón visto: abre de noche, en modo oscuro, y un botón la pasa a claro.
 
 | Proyecto | Al agrandarlo |
 | :--- | :--- |
 | **Showroom 3D de Chaná I** | El edificio se gira y se abre por piso; en modo oscuro se ve de noche. Un botón lleva al showroom completo, publicado como artifact. |
-| **Sitio web de Estudio 21** | El sitio se recorre en computadora y en teléfono. Un botón lleva al sitio publicado. |
+| **Sitio web de Estudio 21** | El sitio se recorre en una Mac y en un celular, que se desplazan juntos. Un botón lleva al sitio publicado. |
 
 ## Las dos versiones
 
@@ -42,7 +42,8 @@ npm run check     # revisa la sintaxis
 | Textos, experiencia, estudios, aptitudes | `js/contenido.js`, compartido con La sala |
 | Proyectos, teléfono y enlaces | `js/comun.js` |
 | Colores | las variables de `:root` en `taller/taller.css`; las del modo oscuro, en `:root[data-tema=oscuro]` |
-| Portada: forma, colores, luz y giro de la cinta | `taller/portada.js` |
+| Hormigón del fondo | `assets/img/hormigon.webp` (claro) y `hormigon-noche.webp` (oscuro), cuadrados que se repiten; su tono medio es `--blanco` en `taller/taller.css`, y `DIA` y `NOCHE` en `taller/hilos.js` |
+| Hilos 3D: formas (`FORMAS`), en qué sección va cada una (`ORDEN`), colores, luz y foto de la portada | `taller/hilos.js` |
 | Secciones, desplegables y ventanas de proyectos | `taller/taller.js` |
 | Chaná I: cámara en miniatura y abierto | `MINI` y `GRANDE` en `taller/taller.js` |
 | Chaná I: edificio, luces y reflejos | `taller/escena.js` |
@@ -66,7 +67,7 @@ npm run check     # revisa la sintaxis
 
 ## Detalles
 
-- Three.js se carga desde jsDelivr y las tipografías, Instrument Sans y Archivo, de Google Fonts y jsDelivr: hace falta internet.
+- Three.js se carga desde jsDelivr y las tipografías, Mona Sans, Instrument Sans y Archivo, de Google Fonts y jsDelivr: hace falta internet.
 - Si el equipo no llega a 60 cuadros por segundo, baja sola la resolución.
 - En el celular, los textos de La sala van en paneles. Las dos versiones respetan «reducir movimiento».
 - La geometría de Chaná I sale de los planos del proyecto.

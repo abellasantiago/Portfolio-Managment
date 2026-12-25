@@ -6,7 +6,7 @@ export { PERFIL, RESUMEN, TRABAJOS, ESTUDIOS, APTITUDES, MAIL } from './contenid
 export { gsap, CV };
 
 export const IMG = {
-  retrato: A + 'img/santiago-abella-recorte.webp', escritorio: A + 'img/proyectos/sitio-escritorio.webp', telefono: A + 'img/proyectos/sitio-telefono.webp'
+  retrato: A + 'img/santiago-abella.jpg', escritorio: A + 'img/proyectos/sitio-escritorio.webp', telefono: A + 'img/proyectos/sitio-telefono.webp'
 };
 export const LINKEDIN = 'https://www.linkedin.com/in/santiagoabella/', TEL = '+598 94 388 662';
 export const PROYECTOS = [

@@ -8,7 +8,7 @@ import { cargarModelo } from '../js/modelo.js';
 const lerp = THREE.MathUtils.lerp, clamp = THREE.MathUtils.clamp, respiro = () => new Promise(r => setTimeout(r, 16));
 const PISOS = ['PB', 'N1', 'N2', 'N3', 'AZ'];
 const rgb = h => { const c = new THREE.Color(); c.setStyle(h, THREE.LinearSRGBColorSpace); return c; };   // colores de pantalla, sin convertir
-const FONDO = { noche: rgb('#1d232c'), dia: rgb('#e9ecef') };   // los mismos de --tarjeta en taller.css
+const FONDO = { noche: rgb('#303742'), dia: rgb('#e6e4e0') };   // los mismos de --tarjeta en taller.css
 
 const VERT_PISO = `uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vW;
 void main() { vUv = textureMatrix * vec4(position, 1.); vW = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
